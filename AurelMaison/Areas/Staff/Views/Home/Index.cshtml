@@ -1,6 +1,70 @@
 @model TongQuanStaff
-@{ViewData["Title"]="Tổng quan bán hàng";}
-<h1>Tổng quan bán hàng</h1><p>@HienThi.Ngay(DateTime.Today) · @User.Identity?.Name</p>
-<div class="metrics"><div class="metric">Đơn chờ xác nhận<strong>@Model.ChoXacNhan</strong></div><div class="metric">Lịch hẹn hôm nay<strong>@Model.LichHomNay.Count</strong></div><div class="metric">Doanh số của bạn trong tháng<strong>@HienThi.Tien(Model.DoanhSoThang)</strong></div></div>
-<div class="panel"><h2>Đơn đang chờ xử lý</h2>@foreach(var d in Model.DonMoi){<p><a asp-controller="DonHang" asp-action="ChiTiet" asp-route-id="@Text(d,"MaDon")">@Text(d,"MaDon")</a> · @Text(d,"TenNguoiNhan") · @HienThi.Tien((decimal)d.Element("TongTien")!)</p>}@if(Model.DonMoi.Count==0){<p>Không có đơn chờ xác nhận.</p>}<a asp-controller="DonHang" asp-action="Index">Xem tất cả đơn →</a></div>
-<div class="panel"><h2>Lịch hẹn hôm nay</h2>@foreach(var l in Model.LichHomNay){<p>@HienThi.NgayGio((DateTime)l.Element("NgayHen")!) · @Text(l,"HoTen") · @TrangThai(Text(l,"TrangThai"))</p>}@if(Model.LichHomNay.Count==0){<p>Chưa có lịch hẹn hôm nay.</p>}<a asp-controller="LichHen" asp-action="Index">Mở lịch tư vấn →</a></div>
+@{ ViewData["Title"] = "Bán hàng hôm nay"; }
+
+<section class="am-banner">
+    <div>
+        <h1>Xin chào, @User.Identity?.Name</h1>
+        <p>@HienThi.Ngay(DateTime.Today) · @Model.ChoXacNhan đơn chờ xác nhận, @Model.LichHomNay.Count lịch hẹn hôm nay.</p>
+    </div>
+    <div class="am-hang-nut">
+        <a class="am-nut" asp-controller="DonHang" asp-action="TaiQuay">Tạo đơn tại quầy</a>
+        <a class="am-nut phu" asp-controller="LichHen" asp-action="Index">Lịch tư vấn</a>
+    </div>
+</section>
+
+<div class="metrics">
+    <a class="metric" asp-controller="DonHang" asp-action="Index" asp-route-TrangThai="ChoXacNhan">
+        <partial name="/Views/Shared/_BieuTuong.cshtml" model='"cho"' />
+        Đơn chờ xác nhận<strong>@Model.ChoXacNhan</strong>
+    </a>
+    <a class="metric" asp-controller="LichHen" asp-action="Index">
+        <partial name="/Views/Shared/_BieuTuong.cshtml" model='"lich"' />
+        Lịch hẹn hôm nay<strong>@Model.LichHomNay.Count</strong>
+    </a>
+    <div class="metric">
+        <partial name="/Views/Shared/_BieuTuong.cshtml" model='"tien"' />
+        Doanh số của bạn trong tháng<strong>@HienThi.Tien(Model.DoanhSoThang)</strong>
+    </div>
+</div>
+
+<div class="am-hai-cot deu">
+    <div class="panel">
+        <h2>Đơn đang chờ xử lý</h2>
+        @if (Model.DonMoi.Count == 0)
+        {
+            <p>Không có đơn chờ xác nhận.</p>
+        }
+        <ul class="am-ds">
+            @foreach (var d in Model.DonMoi)
+            {
+                <li>
+                    <a asp-controller="DonHang" asp-action="ChiTiet" asp-route-id="@Text(d, "MaDon")">
+                        <span><strong>@Text(d, "MaDon")</strong> · @Text(d, "TenNguoiNhan")<small>@HienThi.Tien((decimal)d.Element("TongTien")!)</small></span>
+                        <span class="badge" data-state="ChoXacNhan">@TrangThai("ChoXacNhan")</span>
+                    </a>
+                </li>
+            }
+        </ul>
+        <p><a asp-controller="DonHang" asp-action="Index">Xem tất cả đơn →</a></p>
+    </div>
+
+    <div class="panel">
+        <h2>Lịch hẹn hôm nay</h2>
+        @if (Model.LichHomNay.Count == 0)
+        {
+            <p>Chưa có lịch hẹn hôm nay.</p>
+        }
+        <ul class="am-ds">
+            @foreach (var l in Model.LichHomNay)
+            {
+                <li>
+                    <span class="am-dong">
+                        <span><strong>@Text(l, "HoTen")</strong><small>@HienThi.NgayGio((DateTime)l.Element("NgayHen")!)</small></span>
+                        <span class="badge" data-state="@Text(l, "TrangThai")">@TrangThai(Text(l, "TrangThai"))</span>
+                    </span>
+                </li>
+            }
+        </ul>
+        <p><a asp-controller="LichHen" asp-action="Index">Mở lịch tư vấn →</a></p>
+    </div>
+</div>

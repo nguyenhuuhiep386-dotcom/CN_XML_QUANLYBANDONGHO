@@ -35,6 +35,13 @@ public class BaoCaoDoanhThu
     public List<DongBaoCaoNhanVien> TheoNhanVien { get; set; } = [];
 }
 
+/// <summary>Một cột trên biểu đồ doanh thu.</summary>
+public sealed record CotBieuDo(string Nhan, string NhanDayDu, decimal GiaTri, int SoDon);
+
+public sealed record DonMoiNhat(string MaDon, string TenNguoiNhan, DateTime NgayDat, decimal TongTien, string TrangThai);
+
+public sealed record MauSapHet(string MaMau, string TenMau, int ConHang);
+
 public class TongQuanHeThong
 {
     public DateTime Thang { get; set; }
@@ -43,7 +50,9 @@ public class TongQuanHeThong
     public int SoDonDangXuLy { get; set; }
     public int SoMauDangBan { get; set; }
     public Dictionary<string, int> ChiecTheoTrangThai { get; set; } = [];
-    public List<(string Nhan, decimal DoanhThu)> TheoTuan { get; set; } = [];
+    public List<CotBieuDo> SauThang { get; set; } = [];
+    public List<DonMoiNhat> DonMoi { get; set; } = [];
+    public List<MauSapHet> SapHet { get; set; } = [];
 }
 
 /// <summary>
@@ -76,15 +85,95 @@ public class BaoCaoService(KhoService khoService)
             ChiecTheoTrangThai = khoService.DemTheoTrangThai()
         };
 
-        // Tuần 1–3: 7 ngày; tuần 4 gồm phần còn lại của tháng.
-        var moc = new[] { 1, 8, 15, 22, cuoiThang.Day + 1 };
-        for (var i = 0; i < 4; i++)
-        {
-            var tu = dauThang.AddDays(moc[i] - 1);
-            var den = dauThang.AddDays(moc[i + 1] - 1);
-            tq.TheoTuan.Add(($"Tuần {i + 1}", donThang.Where(d => d.NgayHoanTat >= tu && d.NgayHoanTat < den).Sum(d => d.TongTien)));
-        }
+        tq.SauThang = DoanhThuTheoKy(dauThang.AddMonths(-5), dauThang.AddMonths(1).AddDays(-1));
+
+        tq.DonMoi = XmlHelper.Load("DonHang").Root!.Elements("DonHang")
+            .Select(e => new DonMoiNhat(
+                (string?)e.Element("MaDon") ?? string.Empty,
+                (string?)e.Element("TenNguoiNhan") ?? string.Empty,
+                DateTime.TryParse((string?)e.Element("NgayDat"), CultureInfo.InvariantCulture, DateTimeStyles.None, out var n) ? n : DateTime.MinValue,
+                MauDongHo.SoThapPhan(e.Element("TongTien")),
+                (string?)e.Element("TrangThai") ?? string.Empty))
+            .OrderByDescending(d => d.NgayDat)
+            .Take(5)
+            .ToList();
+
+        var conHang = khoService.DemConHangTheoMau();
+        tq.SapHet = XmlHelper.Load("DongHo").Root!.Elements("DongHo")
+            .Where(e => (string?)e.Element("TrangThai") == TrangThaiMau.DangBan)
+            .Select(e => new MauSapHet((string?)e.Element("MaMau") ?? string.Empty, (string?)e.Element("TenMau") ?? string.Empty,
+                conHang.GetValueOrDefault((string?)e.Element("MaMau") ?? string.Empty)))
+            .Where(m => m.ConHang <= 1)
+            .OrderBy(m => m.ConHang).ThenBy(m => m.MaMau)
+            .ToList();
         return tq;
+    }
+
+    /// <summary>Doanh thu chia cột: theo ngày nếu kỳ tối đa 31 ngày, theo tháng nếu tối đa 2 năm, còn lại theo năm.</summary>
+    public List<CotBieuDo> DoanhThuTheoKy(DateTime tuNgay, DateTime denNgay)
+    {
+        tuNgay = tuNgay.Date;
+        denNgay = denNgay.Date;
+        var don = DocDonHoanTat(tuNgay, denNgay.AddDays(1).AddTicks(-1));
+
+        CotBieuDo Cot(string nhan, string dayDu, Func<DateTime, bool> thuoc)
+        {
+            var trong = don.Where(d => thuoc(d.NgayHoanTat)).ToList();
+            return new CotBieuDo(nhan, dayDu, trong.Sum(d => d.TongTien), trong.Count);
+        }
+
+        var cot = new List<CotBieuDo>();
+        if ((denNgay - tuNgay).Days < 31)
+        {
+            for (var ngay = tuNgay; ngay <= denNgay; ngay = ngay.AddDays(1))
+            {
+                cot.Add(Cot(ngay.ToString("dd/MM"), ngay.ToString("dd/MM/yyyy"), d => d.Date == ngay));
+            }
+        }
+        else if ((denNgay.Year - tuNgay.Year) * 12 + denNgay.Month - tuNgay.Month < 24)
+        {
+            for (var thang = new DateTime(tuNgay.Year, tuNgay.Month, 1); thang <= denNgay; thang = thang.AddMonths(1))
+            {
+                cot.Add(Cot($"T{thang.Month}", $"Tháng {thang:MM/yyyy}", d => d.Year == thang.Year && d.Month == thang.Month));
+            }
+        }
+        else
+        {
+            for (var nam = tuNgay.Year; nam <= denNgay.Year; nam++)
+            {
+                cot.Add(Cot(nam.ToString(), $"Năm {nam}", d => d.Year == nam));
+            }
+        }
+        return cot;
+    }
+
+    /// <summary>Ngày hoàn tất của đơn đầu tiên, dùng cho nút "Toàn bộ".</summary>
+    public DateTime? NgayHoanTatDauTien() =>
+        DocDonHoanTat(DateTime.MinValue, DateTime.MaxValue).Select(d => (DateTime?)d.NgayHoanTat.Date).Min();
+
+    /// <summary>File CSV từng chiếc đã bán trong kỳ, phân cách bằng dấu chấm phẩy để Excel tiếng Việt mở thẳng.</summary>
+    public string XuatCsv(DateTime tuNgay, DateTime denNgay)
+    {
+        var tenNV = XmlHelper.Load("NhanVien").Root!.Elements("NhanVien")
+            .ToDictionary(e => (string?)e.Element("MaNV") ?? string.Empty, e => (string?)e.Element("HoTen") ?? string.Empty);
+
+        // Ô bắt đầu bằng = + - @ sẽ bị Excel chạy như công thức, nên chèn dấu nháy.
+        static string O(string s) => "\"" + ((s.Length > 0 && "=+-@\t\r".Contains(s[0]) ? "'" + s : s).Replace("\"", "\"\"")) + "\"";
+
+        var dong = new List<string> { string.Join(";", new[] { "Mã đơn", "Ngày hoàn tất", "Mã mẫu", "Tên mẫu", "Serial", "Đơn giá", "Nhân viên" }.Select(O)) };
+        foreach (var d in DocDonHoanTat(tuNgay.Date, denNgay.Date.AddDays(1).AddTicks(-1)).OrderBy(d => d.NgayHoanTat))
+        {
+            foreach (var ct in d.ChiTiet)
+            {
+                dong.Add(string.Join(";",
+                    O(d.MaDon), O(d.NgayHoanTat.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture)),
+                    O((string?)ct.Element("MaMau") ?? string.Empty), O((string?)ct.Element("TenMau") ?? string.Empty),
+                    O((string?)ct.Element("Serial") ?? string.Empty),
+                    MauDongHo.SoThapPhan(ct.Element("DonGia")).ToString("0", CultureInfo.InvariantCulture),
+                    O(d.MaNV == null ? "Chưa phân công" : tenNV.GetValueOrDefault(d.MaNV, d.MaNV))));
+            }
+        }
+        return string.Join("\r\n", dong) + "\r\n";
     }
 
     public BaoCaoDoanhThu LapBaoCao(DateTime tuNgay, DateTime denNgay, int soMauTop = 5)

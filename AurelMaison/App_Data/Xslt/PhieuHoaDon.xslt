@@ -3,7 +3,8 @@
   <xsl:output method="html" encoding="utf-8" />
   <xsl:template match="/PhieuHoaDon">
     <html lang="vi"><head><meta charset="utf-8"/><title>Hóa đơn <xsl:value-of select="HoaDon/MaHD"/></title>
-      <style>body{font:16px Arial,sans-serif;color:#252525;max-width:900px;margin:48px auto;padding:0 24px}h1{font-size:28px}table{width:100%;border-collapse:collapse;margin:24px 0}th,td{padding:12px;text-align:left;border-bottom:1px solid #ddd}.total{text-align:right;font-size:22px}.actions{display:flex;gap:20px}button{padding:10px 24px;cursor:pointer}@media print{.actions{display:none}body{margin:0}}</style>
+      <link rel="stylesheet" href="/css/fonts.css"/>
+      <style>body{font:16px var(--font-sans);color:#252525;max-width:900px;margin:48px auto;padding:0 24px}h1{font-family:var(--font-serif);font-weight:500;font-size:28px}button{font-family:inherit}table{width:100%;border-collapse:collapse;margin:24px 0}th,td{padding:12px;text-align:left;border-bottom:1px solid #ddd}.total{text-align:right;font-size:22px}.actions{display:flex;gap:20px}button{padding:10px 24px;cursor:pointer}@media print{.actions{display:none}body{margin:0}}</style>
     </head><body>
       <p>AUREL MAISON</p><h1>Hóa đơn bán hàng</h1>
       <p>Mã hóa đơn: <strong><xsl:value-of select="HoaDon/MaHD"/></strong> · Đơn hàng: <xsl:value-of select="DonHang/MaDon"/></p>

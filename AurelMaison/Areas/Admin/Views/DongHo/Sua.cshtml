@@ -21,57 +21,72 @@
     <input type="hidden" name="HinhAnh" value="@m.HinhAnh" />
 
     <div class="am-bieumau-thongtin">
-        <div class="am-luoi-2">
+        <fieldset class="am-nhom">
+            <legend>Thông tin cơ bản</legend>
             <div class="am-truong">
-                <label for="MaMau">Mã mẫu</label>
-                @if (Model.LaMoi)
-                {
-                    <input class="am-o" id="MaMau" name="MaMau" value="@m.MaMau" placeholder="Để trống để tự sinh (DH…)" pattern="DH\d{3,}" maxlength="10" />
-                }
-                else
-                {
-                    <input class="am-o" id="MaMau" name="MaMau" value="@m.MaMau" readonly />
-                }
+                <label for="TenMau">Tên đồng hồ</label>
+                <input class="am-o" id="TenMau" name="TenMau" value="@m.TenMau" required maxlength="150" placeholder="Rolex Datejust 36" />
             </div>
-            <div class="am-truong">
-                <label for="MaHang">Thương hiệu</label>
-                <select class="am-o" id="MaHang" name="MaHang" required>
-                    <option value="">Chọn hãng</option>
-                    @foreach (var h in Model.Hang)
+            <div class="am-luoi-2">
+                <div class="am-truong">
+                    <label for="MaHang">Thương hiệu</label>
+                    <select class="am-o" id="MaHang" name="MaHang" required>
+                        <option value="">Chọn hãng</option>
+                        @foreach (var h in Model.Hang)
+                        {
+                            <option value="@h.MaHang" selected="@(h.MaHang == m.MaHang)">@h.TenHang (@h.MaHang)</option>
+                        }
+                    </select>
+                </div>
+                <div class="am-truong">
+                    <label for="MaMau">Mã mẫu</label>
+                    @if (Model.LaMoi)
                     {
-                        <option value="@h.MaHang" selected="@(h.MaHang == m.MaHang)">@h.TenHang (@h.MaHang)</option>
+                        <input class="am-o" id="MaMau" name="MaMau" value="@m.MaMau" placeholder="Để trống để tự sinh (DH…)" pattern="DH\d{3,}" maxlength="10" />
                     }
-                </select>
+                    else
+                    {
+                        <input class="am-o" id="MaMau" name="MaMau" value="@m.MaMau" readonly />
+                    }
+                </div>
             </div>
-        </div>
+        </fieldset>
 
-        <div class="am-truong">
-            <label for="TenMau">Tên đồng hồ</label>
-            <input class="am-o" id="TenMau" name="TenMau" value="@m.TenMau" required maxlength="150" placeholder="Rolex Datejust 36" />
-        </div>
-
-        <div class="am-luoi-2">
-            <div class="am-truong">
-                <label for="Gia">Giá minh họa (₫)</label>
-                <input class="am-o" id="Gia" name="Gia" inputmode="numeric" required
-                       value="@(m.Gia > 0 ? m.Gia.ToString("0", CultureInfo.InvariantCulture) : "")" placeholder="285000000" />
-            </div>
-            <div class="am-truong">
-                <label for="ThoiHanBaoHanh">Thời hạn bảo hành (tháng, 0–120)</label>
-                <input class="am-o" id="ThoiHanBaoHanh" name="ThoiHanBaoHanh" type="number" min="0" max="120" required value="@m.ThoiHanBaoHanh" />
-            </div>
-        </div>
-
-        <div class="am-truong">
-            <span class="am-nhan-truong">Thông số</span>
+        <fieldset class="am-nhom">
+            <legend>Thông số kỹ thuật</legend>
             <div class="am-luoi-3">
-                <input class="am-o" name="LoaiMay" value="@m.LoaiMay" required maxlength="50" placeholder="Automatic" aria-label="Loại máy" />
-                <input class="am-o" name="KichThuoc" inputmode="decimal" required aria-label="Kích thước (mm)"
-                       value="@(m.KichThuoc > 0 ? m.KichThuoc.ToString("0.0", CultureInfo.InvariantCulture) : "")" placeholder="36 mm" />
-                <input class="am-o" name="ChatLieu" value="@m.ChatLieu" required maxlength="100" placeholder="Thép Oystersteel" aria-label="Chất liệu" />
+                <div class="am-truong">
+                    <label for="LoaiMay">Loại máy</label>
+                    <input class="am-o" id="LoaiMay" name="LoaiMay" value="@m.LoaiMay" required maxlength="50" list="dsLoaiMay" placeholder="Automatic" />
+                </div>
+                <div class="am-truong">
+                    <label for="KichThuoc">Kích thước (mm)</label>
+                    <input class="am-o" id="KichThuoc" name="KichThuoc" inputmode="decimal" required
+                           value="@(m.KichThuoc > 0 ? m.KichThuoc.ToString("0.0", CultureInfo.InvariantCulture) : "")" placeholder="36" />
+                </div>
+                <div class="am-truong">
+                    <label for="ChatLieu">Chất liệu vỏ</label>
+                    <input class="am-o" id="ChatLieu" name="ChatLieu" value="@m.ChatLieu" required maxlength="100" list="dsChatLieu" placeholder="Thép Oystersteel" />
+                </div>
             </div>
-            <p class="am-chu-thich">Loại máy · kích thước mặt (mm) · chất liệu vỏ</p>
-        </div>
+            <datalist id="dsLoaiMay">@foreach (var g in Model.LoaiMayGoiY) { <option value="@g"></option> }</datalist>
+            <datalist id="dsChatLieu">@foreach (var g in Model.ChatLieuGoiY) { <option value="@g"></option> }</datalist>
+        </fieldset>
+
+        <fieldset class="am-nhom">
+            <legend>Giá và bảo hành</legend>
+            <div class="am-luoi-2">
+                <div class="am-truong">
+                    <label for="Gia">Giá minh họa (₫)</label>
+                    <input class="am-o" id="Gia" name="Gia" inputmode="numeric" required data-tien autocomplete="off"
+                           value="@(m.Gia > 0 ? m.Gia.ToString("#,0", CultureInfo.InvariantCulture).Replace(',', '.') : "")" placeholder="285.000.000" />
+                </div>
+                <div class="am-truong">
+                    <label for="ThoiHanBaoHanh">Thời hạn bảo hành (tháng, 0–120)</label>
+                    <input class="am-o" id="ThoiHanBaoHanh" name="ThoiHanBaoHanh" type="number" min="0" max="120" required value="@m.ThoiHanBaoHanh" />
+                </div>
+            </div>
+        </fieldset>
 
         <div class="am-truong">
             <label for="MoTa">Mô tả</label>
@@ -92,14 +107,78 @@
         {
             <img class="am-anh" id="xemAnh" src="@m.HinhAnh" alt="Ảnh @m.TenMau" />
         }
-        <label class="am-nut phu day" for="anh" style="cursor:pointer">Tải ảnh sản phẩm</label>
+        <label class="am-nut phu day" for="anh" style="cursor:pointer">Đổi ảnh đại diện</label>
         <input type="file" id="anh" name="anh" accept=".jpg,.jpeg,.png,.webp" class="visually-hidden" />
-        <p class="am-chu-thich" id="tenAnh">JPG, PNG hoặc WEBP, tối đa 5 MB. Ảnh lưu vào wwwroot/images.</p>
+        <p class="am-chu-thich" id="tenAnh">Ảnh đại diện trên danh mục. JPG, PNG hoặc WEBP, tối đa 5 MB. Bấm "Lưu sản phẩm" để áp dụng.</p>
     </div>
 </form>
 
+<section class="am-khoi" id="anh-goc">
+    <h2 class="am-khoi-tieude">Ảnh đa góc nhìn</h2>
+    @if (Model.LaMoi)
+    {
+        <p class="am-chu-thich">Lưu mẫu trước, sau đó mở "Chỉnh sửa" để thêm ảnh các góc.</p>
+    }
+    else
+    {
+        <p class="am-khoi-phu">Khách xem lần lượt theo thứ tự dưới đây, sau ảnh đại diện. Tối đa @AurelMaison.Services.AnhGoc.SoAnhToiDa ảnh, mỗi ảnh 5 MB.</p>
+
+        <form method="post" asp-action="ThemAnhGoc" asp-route-id="@m.MaMau" enctype="multipart/form-data" class="am-them-anh">
+            <label class="visually-hidden" for="anhGoc">Chọn ảnh các góc</label>
+            <input class="am-o" type="file" id="anhGoc" name="anh" accept=".jpg,.jpeg,.png,.webp" multiple required />
+            <button type="submit" class="am-nut">Tải ảnh lên</button>
+        </form>
+
+        @if (Model.AnhGoc.Count == 0)
+        {
+            <p class="am-chu-thich">Mẫu này chưa có ảnh góc.</p>
+        }
+        <ol class="am-ds-anh">
+            @for (var i = 0; i < Model.AnhGoc.Count; i++)
+            {
+                var a = Model.AnhGoc[i];
+                <li>
+                    <a href="@a.Src" target="_blank" rel="noopener"><img src="@a.Src" alt="Ảnh góc @(i + 1)" loading="lazy" /></a>
+                    <form method="post" asp-action="DatTenAnhGoc" asp-route-id="@m.MaMau" class="am-ten-anh">
+                        <input type="hidden" name="tep" value="@a.Tep" />
+                        <input class="am-o nho" name="ten" value="@a.Ten" maxlength="60" placeholder="Góc @(i + 1)" aria-label="Tên ảnh @(i + 1)" />
+                        <button type="submit" class="am-nut-nho">Lưu tên</button>
+                    </form>
+                    @if (a.TacGia != null)
+                    {
+                        <p class="am-chu-thich">Ảnh: @a.TacGia · @a.GiayPhep</p>
+                    }
+                    <div class="am-nut-anh">
+                        <form method="post" asp-action="DoiChoAnhGoc" asp-route-id="@m.MaMau">
+                            <input type="hidden" name="tep" value="@a.Tep" />
+                            <button type="submit" class="am-nut-nho" name="buoc" value="-1" disabled="@(i == 0)" aria-label="Đưa ảnh @(i + 1) lên trước">←</button>
+                            <button type="submit" class="am-nut-nho" name="buoc" value="1" disabled="@(i == Model.AnhGoc.Count - 1)" aria-label="Đưa ảnh @(i + 1) ra sau">→</button>
+                        </form>
+                        <form method="post" asp-action="XoaAnhGoc" asp-route-id="@m.MaMau"
+                              data-hoi="Xóa ảnh @(i + 1)? File ảnh sẽ bị xóa hẳn." onsubmit="return confirm(this.dataset.hoi);">
+                            <input type="hidden" name="tep" value="@a.Tep" />
+                            <button type="submit" class="am-nut-nho xoa">Xóa</button>
+                        </form>
+                    </div>
+                </li>
+            }
+        </ol>
+    }
+</section>
+
 @section Scripts {
     <script>
+        // Thao tác ảnh góc sẽ tải lại trang: nhắc nếu biểu mẫu phía trên còn chưa lưu
+        (function () {
+            var chinh = document.querySelector('.am-bieumau'), doi = false;
+            chinh.addEventListener('input', function () { doi = true; });
+            chinh.addEventListener('change', function () { doi = true; });
+            document.querySelectorAll('#anh-goc form').forEach(function (f) {
+                f.addEventListener('submit', function (e) {
+                    if (!e.defaultPrevented && doi && !confirm('Thông tin mẫu chưa lưu sẽ mất. Tiếp tục?')) e.preventDefault();
+                });
+            });
+        })();
         document.getElementById('anh').addEventListener('change', function () {
             var file = this.files[0];
             if (!file) return;

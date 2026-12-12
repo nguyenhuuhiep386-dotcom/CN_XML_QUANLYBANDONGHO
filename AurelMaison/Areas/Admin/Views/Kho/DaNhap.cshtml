@@ -1,29 +1,42 @@
 @model DaNhapVM
 @{
-    ViewData["Title"] = "Đã ghi nhận nhập kho";
+    var tieuDe = Model.VuaNhap ? "Đã ghi nhận nhập kho" : $"Phiếu nhập {Model.Phieu.MaPN}";
+    ViewData["Title"] = tieuDe;
     var dsSerial = string.Join(", ", Model.Chiec.Select(c => c.Serial));
+    var dsMau = string.Join(", ", Model.Chiec.Select(c => $"{c.MaMau} · {c.TenMau}").Distinct());
 }
 
-<p class="am-duongdan">AUREL / Đã ghi nhận nhập kho</p>
-<h1 class="am-tieude">Đã ghi nhận nhập kho</h1>
-<p class="am-mota">Serial @dsSerial được thêm vào kho.</p>
+<p class="am-duongdan">AUREL / @tieuDe</p>
+<h1 class="am-tieude">@tieuDe</h1>
+<p class="am-mota">@(Model.VuaNhap ? $"Serial {dsSerial} được thêm vào kho." : $"Lập ngày {HienThi.NgayGio(Model.Phieu.NgayNhap)}.")</p>
 
 <section class="am-ketqua">
-    <span class="am-nhan-ok">THÀNH CÔNG</span>
-    <h2>Đã ghi nhận nhập kho</h2>
-    <p>@Model.Chiec.Count chiếc @Model.TenMau đã vào kho, hiện còn @Model.SoConHangMoi chiếc sẵn bán.</p>
+    @if (Model.VuaNhap)
+    {
+        <span class="am-nhan-ok">THÀNH CÔNG</span>
+        <h2>@Model.Chiec.Count chiếc đã vào kho</h2>
+        <p>@Model.TenMau hiện còn @Model.SoConHangMoi chiếc sẵn bán.</p>
+    }
     <dl>
-        <dt>Phiếu nhập</dt><dd>@Model.Phieu.MaPN · @HienThi.NgayGio(Model.Phieu.NgayNhap) · @Model.Phieu.MaNV</dd>
-        <dt>Mẫu</dt><dd>@Model.MaMau · @Model.TenMau</dd>
+        <dt>Phiếu nhập</dt><dd>@Model.Phieu.MaPN · @HienThi.NgayGio(Model.Phieu.NgayNhap)</dd>
+        <dt>Người lập</dt><dd>@Model.NguoiLap (@Model.Phieu.MaNV)</dd>
+        <dt>Mẫu</dt><dd>@dsMau</dd>
         <dt>Serial</dt><dd>@dsSerial</dd>
-        <dt>Còn hàng mới</dt><dd>@Model.SoConHangMoi chiếc</dd>
+        <dt>Số chiếc</dt><dd>@Model.Chiec.Count</dd>
         @if (!string.IsNullOrEmpty(Model.Phieu.GhiChu))
         {
             <dt>Ghi chú</dt><dd>@Model.Phieu.GhiChu</dd>
         }
     </dl>
     <div class="am-hang-nut">
-        <a class="am-nut rong-400" asp-action="Index" asp-route-maMau="@Model.MaMau">Tiếp tục</a>
-        <a class="am-nut phu rong-300" asp-controller="DongHo" asp-action="Index">Về danh mục đồng hồ</a>
+        @if (Model.VuaNhap)
+        {
+            <a class="am-nut" asp-action="Index" asp-route-maMau="@Model.MaMau">Tiếp tục</a>
+            <a class="am-nut phu" asp-controller="DongHo" asp-action="Index">Về danh mục đồng hồ</a>
+        }
+        else
+        {
+            <a class="am-nut" asp-action="Index" asp-route-tab="phieu">Về danh sách phiếu</a>
+        }
     </div>
 </section>

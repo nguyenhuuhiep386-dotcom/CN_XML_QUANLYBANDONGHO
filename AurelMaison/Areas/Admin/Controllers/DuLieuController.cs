@@ -13,9 +13,9 @@ public class DuLieuController(DongBoService dongBo, BaoCaoService baoCao) : Cont
 {
     private const long DungLuongFileToiDa = 5 * 1024 * 1024;
 
-    public IActionResult Index(string? doiChieu)
+    public IActionResult Index(string? doiChieu, string? tab)
     {
-        var vm = TaoVM();
+        var vm = TaoVM(!string.IsNullOrEmpty(doiChieu) ? "sql" : tab is "sql" or "saoluu" ? tab : "kiemtra");
         if (!string.IsNullOrEmpty(doiChieu))
         {
             vm.TenBanXuat = doiChieu;
@@ -27,7 +27,7 @@ public class DuLieuController(DongBoService dongBo, BaoCaoService baoCao) : Cont
     [HttpPost]
     public IActionResult KiemTra()
     {
-        var vm = TaoVM();
+        var vm = TaoVM("kiemtra");
         vm.KiemTra = dongBo.KiemTraToanBo();
         return View("Index", vm);
     }
@@ -36,17 +36,17 @@ public class DuLieuController(DongBoService dongBo, BaoCaoService baoCao) : Cont
     [RequestSizeLimit(DungLuongFileToiDa + 1024 * 1024)]
     public IActionResult KiemTraFile(string tenBang, IFormFile? file)
     {
-        var vm = TaoVM();
+        var vm = TaoVM("kiemtra");
         vm.TenBangThu = tenBang;
         if (file is not { Length: > 0 })
         {
             TempData["Loi"] = "Chọn một file XML để kiểm tra.";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index), new { tab = "kiemtra" });
         }
         if (file.Length > DungLuongFileToiDa)
         {
             TempData["Loi"] = "File tối đa 5 MB.";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index), new { tab = "kiemtra" });
         }
         vm.TenFileThu = file.FileName;
         using var luong = file.OpenReadStream();
@@ -59,7 +59,7 @@ public class DuLieuController(DongBoService dongBo, BaoCaoService baoCao) : Cont
     {
         var kq = dongBo.SaoLuu();
         TempData[kq.ThanhCong ? "ThongBao" : "Loi"] = kq.ThongBao;
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Index), new { tab = "saoluu" });
     }
 
     [HttpPost]
@@ -68,17 +68,17 @@ public class DuLieuController(DongBoService dongBo, BaoCaoService baoCao) : Cont
         if (!xacNhan)
         {
             TempData["Loi"] = "Đánh dấu ô xác nhận trước khi phục hồi.";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index), new { tab = "saoluu" });
         }
         var kq = dongBo.PhucHoi(ten);
         TempData[kq.ThanhCong ? "ThongBao" : "Loi"] = kq.ThongBao;
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Index), new { tab = "saoluu" });
     }
 
     [HttpPost]
     public IActionResult XmlVaoSql()
     {
-        var vm = TaoVM();
+        var vm = TaoVM("sql");
         vm.DongBo = dongBo.XmlVaoSql();
         if (vm.DongBo.ThanhCong)
         {
@@ -94,26 +94,27 @@ public class DuLieuController(DongBoService dongBo, BaoCaoService baoCao) : Cont
         if (khoiTao && !xacNhan)
         {
             TempData["Loi"] = "Khởi tạo sẽ ghi đè toàn bộ XML đang chạy: đánh dấu ô xác nhận trước.";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index), new { tab = "sql" });
         }
         var kq = dongBo.SqlRaXml(khoiTao);
         TempData[kq.ThanhCong ? "ThongBao" : "Loi"] = kq.ThongBao;
         // Kiểm tra: mở luôn bảng đối chiếu với bản vừa xuất.
         return !khoiTao && kq.ThanhCong
             ? RedirectToAction(nameof(Index), new { doiChieu = kq.Ma })
-            : RedirectToAction(nameof(Index));
+            : RedirectToAction(nameof(Index), new { tab = "sql" });
     }
 
     [HttpPost]
     public IActionResult DoanhThu()
     {
-        var vm = TaoVM();
+        var vm = TaoVM("sql");
         SoDoanhThu(vm);
         return View("Index", vm);
     }
 
-    private DuLieuVM TaoVM() => new()
+    private DuLieuVM TaoVM(string tab) => new()
     {
+        Tab = tab,
         SaoLuu = dongBo.LayDanhSachSaoLuu(),
         BanXuat = dongBo.LayDanhSachKiemTra()
     };

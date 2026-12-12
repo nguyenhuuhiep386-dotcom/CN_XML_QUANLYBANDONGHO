@@ -1,0 +1,56 @@
+@using System.Globalization
+@model List<CotBieuDo>
+@{
+    // Một dãy số liệu: cột một màu, trục bắt đầu từ 0, chỉ ghi số trên cột cao nhất.
+    var lonNhat = Model.Count == 0 ? 0 : Model.Max(c => c.GiaTri);
+    var moc = 1_000_000m;
+    while (moc * 10 <= lonNhat) { moc *= 10; }
+    var tran = lonNhat <= 0 ? moc : new[] { 1m, 2m, 5m, 10m }.Select(h => h * moc).First(v => v >= lonNhat);
+    var cuThua = Math.Max(1, (int)Math.Ceiling(Model.Count / 12m));
+    string Cao(decimal v) => (v * 100 / tran).ToString("0.##", CultureInfo.InvariantCulture) + "%";
+}
+
+<figure class="am-bieudo">
+    <div class="am-cot-khung">
+        <div class="am-truc" aria-hidden="true">
+            <span>@HienThi.TienGon(tran)</span>
+            <span>@HienThi.TienGon(tran / 2)</span>
+            <span>0</span>
+        </div>
+        <ol class="am-cot @(Model.Count > 16 ? "day-dac" : null)">
+            @for (var i = 0; i < Model.Count; i++)
+            {
+                var c = Model[i];
+                var chiTiet = $"{c.NhanDayDu}: {HienThi.Tien(c.GiaTri)} · {c.SoDon} đơn";
+                <li tabindex="0" data-tip="@chiTiet" aria-label="@chiTiet">
+                    <span class="am-cot-vung">
+                        @if (c.GiaTri > 0)
+                        {
+                            <span class="am-cot-thanh" style="height:@Cao(c.GiaTri)">
+                                @if (c.GiaTri == lonNhat)
+                                {
+                                    <b>@HienThi.TienGon(c.GiaTri)</b>
+                                }
+                            </span>
+                        }
+                    </span>
+                    <span class="am-cot-nhan">@(i % cuThua == 0 ? c.Nhan : "")</span>
+                </li>
+            }
+        </ol>
+    </div>
+    <details>
+        <summary>Xem bảng số liệu</summary>
+        <div class="am-bang-boc">
+            <table class="am-bang">
+                <thead><tr><th>Kỳ</th><th>Đơn hoàn tất</th><th>Doanh thu</th></tr></thead>
+                <tbody>
+                    @foreach (var c in Model)
+                    {
+                        <tr><td>@c.NhanDayDu</td><td>@c.SoDon</td><td>@HienThi.Tien(c.GiaTri)</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </details>
+</figure>

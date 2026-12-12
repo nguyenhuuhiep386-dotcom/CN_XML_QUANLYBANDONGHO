@@ -1,4 +1,5 @@
 @model IReadOnlyList<DongHo>
+@inject IWebHostEnvironment Env
 <div class="grid product-grid">
 @foreach (var item in Model)
 {
@@ -16,6 +17,7 @@
         : "";
     <article class="card product-card" data-dossier-source
         data-watch-id="@item.MaMau"
+        data-angles="@AnhGoc.DanhSach(Env.WebRootPath, item.MaMau)"
         data-watch-name="@item.TenMau"
         data-watch-brand="@item.TenHang"
         data-watch-price="@Rules.Money(item.Gia)"

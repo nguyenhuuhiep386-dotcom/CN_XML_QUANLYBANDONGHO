@@ -4,6 +4,7 @@ using AurelMaison.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace AurelMaison.Areas.Admin.Controllers;
 
@@ -26,12 +27,12 @@ public class MauDongHoForm
 /// <summary>products · Đồng hồ &amp; kho và editproduct · Thêm / sửa đồng hồ, kèm khung hãng.</summary>
 [Area("Admin")]
 [Authorize(Roles = VaiTro.Admin)]
-public class DongHoController(DanhMucService danhMuc, IWebHostEnvironment env) : Controller
+public partial class DongHoController(DanhMucService danhMuc, IWebHostEnvironment env) : Controller
 {
     private const long DungLuongAnhToiDa = 5 * 1024 * 1024;
     private static readonly string[] DuoiAnh = [".jpg", ".jpeg", ".png", ".webp"];
 
-    public IActionResult Index(string? tuKhoa, string? maHang, string? trangThai, string? suaHang)
+    public IActionResult Index(string? tuKhoa, string? maHang, string? trangThai, string? suaHang, string? tab)
     {
         var hang = danhMuc.LayDanhSachHang();
         return View(new DongHoIndexVM
@@ -41,16 +42,12 @@ public class DongHoController(DanhMucService danhMuc, IWebHostEnvironment env) :
             TuKhoa = tuKhoa,
             MaHang = maHang,
             TrangThai = trangThai,
-            HangDangSua = hang.FirstOrDefault(h => h.MaHang == suaHang)
+            HangDangSua = hang.FirstOrDefault(h => h.MaHang == suaHang),
+            TabHang = tab == "hang" || suaHang != null
         });
     }
 
-    public IActionResult Them() => View("Sua", new SuaDongHoVM
-    {
-        LaMoi = true,
-        Mau = new MauDongHo { ThoiHanBaoHanh = 24 },
-        Hang = danhMuc.LayDanhSachHang()
-    });
+    public IActionResult Them() => View("Sua", TaoSua(new MauDongHo { ThoiHanBaoHanh = 24 }, laMoi: true));
 
     public IActionResult Sua(string id)
     {
@@ -60,7 +57,7 @@ public class DongHoController(DanhMucService danhMuc, IWebHostEnvironment env) :
             TempData["Loi"] = $"Không tìm thấy mẫu {id}.";
             return RedirectToAction(nameof(Index));
         }
-        return View(new SuaDongHoVM { Mau = mau, Hang = danhMuc.LayDanhSachHang() });
+        return View(TaoSua(mau, laMoi: false));
     }
 
     [HttpPost]
@@ -80,7 +77,11 @@ public class DongHoController(DanhMucService danhMuc, IWebHostEnvironment env) :
         };
 
         string? loi = null;
-        if (!decimal.TryParse(form.Gia?.Replace(".", "").Replace(",", "").Replace(" ", ""), NumberStyles.None, CultureInfo.InvariantCulture, out var gia))
+        // Chỉ nhận số liền hoặc nhóm đúng ba chữ số, để "2.5" không bị đọc thành 25.
+        var giaNhap = form.Gia?.Trim() ?? string.Empty;
+        decimal gia = 0;
+        if (!Regex.IsMatch(giaNhap, @"^(\d+|\d{1,3}([., ]\d{3})+)$")
+            || !decimal.TryParse(giaNhap.Replace(".", "").Replace(",", "").Replace(" ", ""), NumberStyles.None, CultureInfo.InvariantCulture, out gia))
         {
             loi = "Giá phải là số nguyên dương (đồng).";
         }
@@ -110,7 +111,7 @@ public class DongHoController(DanhMucService danhMuc, IWebHostEnvironment env) :
             }
             ViewData["Loi"] = kq.ThongBao;
             mau.HinhAnh = form.HinhAnh;
-            return View("Sua", new SuaDongHoVM { LaMoi = form.LaMoi, Mau = mau, Hang = danhMuc.LayDanhSachHang() });
+            return View("Sua", TaoSua(mau, form.LaMoi));
         }
 
         TempData["ThongBao"] = form.LaMoi ? $"Đã thêm mẫu {kq.Ma}." : $"Đã lưu mẫu {kq.Ma}.";
@@ -137,7 +138,7 @@ public class DongHoController(DanhMucService danhMuc, IWebHostEnvironment env) :
             : danhMuc.SuaHang(maHang, tenHang, quocGia, moTa);
         TempData[kq.ThanhCong ? "ThongBao" : "Loi"] = kq.ThanhCong ? $"Đã lưu hãng {kq.Ma}." : kq.ThongBao;
         return kq.ThanhCong || string.IsNullOrEmpty(maHang)
-            ? RedirectToAction(nameof(Index))
+            ? RedirectToAction(nameof(Index), new { tab = "hang" })
             : RedirectToAction(nameof(Index), new { suaHang = maHang });
     }
 
@@ -146,7 +147,24 @@ public class DongHoController(DanhMucService danhMuc, IWebHostEnvironment env) :
     {
         var kq = danhMuc.XoaHang(maHang);
         TempData[kq.ThanhCong ? "ThongBao" : "Loi"] = kq.ThanhCong ? $"Đã xóa hãng {maHang}." : kq.ThongBao;
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Index), new { tab = "hang" });
+    }
+
+    private SuaDongHoVM TaoSua(MauDongHo mau, bool laMoi)
+    {
+        var tatCa = danhMuc.LayDanhSachQuanTri();
+        List<string> GoiY(Func<MauDongHo, string> lay) =>
+            tatCa.Select(lay).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct(StringComparer.OrdinalIgnoreCase).Order().ToList();
+
+        return new SuaDongHoVM
+        {
+            LaMoi = laMoi,
+            Mau = mau,
+            Hang = danhMuc.LayDanhSachHang(),
+            LoaiMayGoiY = GoiY(m => m.LoaiMay),
+            ChatLieuGoiY = GoiY(m => m.ChatLieu),
+            AnhGoc = laMoi ? [] : AnhGoc.Lay(env.WebRootPath, mau.MaMau)
+        };
     }
 
     /// <summary>Lưu ảnh vào wwwroot/images với tên mới; trả (tên file, null) hoặc (null, lỗi).</summary>
@@ -160,6 +178,16 @@ public class DongHoController(DanhMucService danhMuc, IWebHostEnvironment env) :
         if (anh.Length > DungLuongAnhToiDa)
         {
             return (null, "Ảnh tối đa 5 MB.");
+        }
+
+        var dau = new byte[16];
+        await using (var doc = anh.OpenReadStream())
+        {
+            var soByte = await doc.ReadAtLeastAsync(dau, dau.Length, throwOnEndOfStream: false);
+            if (AnhGoc.DuoiTheoNoiDung(dau.AsSpan(0, soByte)) == null)
+            {
+                return (null, "File không phải ảnh JPG, PNG hoặc WEBP.");
+            }
         }
 
         var tenFile = $"dh_{DateTime.Now:yyyyMMddHHmmssfff}{duoi}";

@@ -1,6 +1,6 @@
 @model ChiTietDonViewModel
 @{ var d=Model.Don; var ma=Text(d,"MaDon"); var state=Text(d,"TrangThai"); ViewData["Title"]="Đơn "+ma; }
-<a asp-action="Index">← Danh sách đơn</a><h1>Đơn @ma</h1><span class="badge">@TrangThai(state)</span>
+<a asp-action="Index">← Danh sách đơn</a><h1>Đơn @ma</h1><span class="badge" data-state="@state">@TrangThai(state)</span>
 <div class="panel"><h2>Thông tin nhận hàng</h2><p>@Text(d,"TenNguoiNhan") · @Text(d,"SoDienThoai")</p><p>@Text(d,"DiaChiNhan") @Text(d,"Showroom")</p><p>Nhân viên phụ trách: @(string.IsNullOrEmpty(Text(d,"MaNVPhuTrach"))?"Chưa xác nhận":Text(d,"MaNVPhuTrach"))</p>
 @if(state=="DaHuy"){<p>Lý do hủy: @Text(d,"LyDoHuy")</p>}</div>
 <form asp-action="XacNhan" method="post" class="panel">
