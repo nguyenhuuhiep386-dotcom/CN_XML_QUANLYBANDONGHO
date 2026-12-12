@@ -52,7 +52,12 @@ public sealed class CustomerGroupAdapter(AuthService auth, KhachHangService cust
 
     public int DemConHang(string maMau) => stock.DemConHang(maMau);
 
-    private static DongHo Map(MauDongHo model) => new(model.MaMau, model.TenMau, model.MaHang, model.TenHang,
-        model.Gia, model.LoaiMay, model.KichThuoc, model.ChatLieu, model.MoTa ?? "", model.HinhAnh ?? "",
-        model.ThoiHanBaoHanh, model.SoConHang);
+    private static DongHo Map(MauDongHo model)
+    {
+        var image = model.HinhAnh ?? "";
+
+        return new(model.MaMau, model.TenMau, model.MaHang, model.TenHang,
+            model.Gia, model.LoaiMay, model.KichThuoc, model.ChatLieu, model.MoTa ?? "", image,
+            model.ThoiHanBaoHanh, model.SoConHang);
+    }
 }
