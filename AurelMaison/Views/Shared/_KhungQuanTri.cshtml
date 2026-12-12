@@ -1,0 +1,109 @@
+@* Khung chung cho khu Admin và khu Nhân viên: Admin thấy cả hai nhóm mục, nhân viên chỉ thấy nhóm Bán hàng. *@
+@using AurelMaison.Models
+@{
+    var khu = ViewContext.RouteData.Values["area"]?.ToString();
+    var dieuKhien = ViewContext.RouteData.Values["controller"]?.ToString();
+    var hanhDong = ViewContext.RouteData.Values["action"]?.ToString();
+    var laAdmin = User.IsInRole(VaiTro.Admin);
+    var ten = User.Identity?.Name ?? string.Empty;
+    var tieuDe = ViewData["Title"]?.ToString();
+
+    (string Khu, string Ctrl, string Action, string Ten, string Hinh)[] quanTri =
+    [
+        ("Admin", "Home", "Index", "Tổng quan", "tongquan"),
+        ("Admin", "DongHo", "Index", "Đồng hồ & hãng", "dongho"),
+        ("Admin", "Kho", "Index", "Kho & serial", "kho"),
+        ("Admin", "TaiKhoan", "Index", "Tài khoản & quyền", "nguoi"),
+        ("Admin", "BaoCao", "Index", "Báo cáo doanh thu", "baocao"),
+        ("Admin", "DuLieu", "Index", "Dữ liệu XML", "dulieu")
+    ];
+    (string Khu, string Ctrl, string Action, string Ten, string Hinh)[] banHang =
+    [
+        ("Staff", "Home", "Index", "Bán hàng hôm nay", "cuahang"),
+        ("Staff", "DonHang", "Index", "Đơn hàng", "don"),
+        ("Staff", "DonHang", "TaiQuay", "Tạo đơn tại quầy", "them"),
+        ("Staff", "LichHen", "Index", "Lịch hẹn tư vấn", "lich"),
+        ("Staff", "BaoHanh", "Index", "Bảo hành", "baohanh")
+    ];
+    var nhom = new List<(string Ten, (string Khu, string Ctrl, string Action, string Ten, string Hinh)[] Muc)>();
+    if (laAdmin) { nhom.Add(("Quản trị", quanTri)); }
+    nhom.Add(("Bán hàng", banHang));
+
+    // Trang con (sửa, chi tiết...) vẫn sáng mục cha; riêng "Tạo đơn tại quầy" là một mục của DonHang.
+    bool DangO((string Khu, string Ctrl, string Action, string Ten, string Hinh) m) =>
+        m.Khu == khu && m.Ctrl == dieuKhien
+        && (dieuKhien != "DonHang" || (m.Action == "TaiQuay") == (hanhDong == "TaiQuay"));
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@tieuDe · Aurel Maison</title>
+    <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/quan-tri.css" asp-append-version="true" />
+</head>
+<body class="am">
+    <aside class="am-sidebar" id="menuQuanTri">
+        <a class="am-logo" asp-area="@(laAdmin ? "Admin" : "Staff")" asp-controller="Home" asp-action="Index">
+            <span class="am-dau" aria-hidden="true">AM</span>
+            <span>AUREL MAISON<small>Khu làm việc</small></span>
+        </a>
+
+        <nav aria-label="Điều hướng">
+            @foreach (var (tenNhom, muc) in nhom)
+            {
+                <p class="am-sidebar-nhom">@tenNhom</p>
+                @foreach (var m in muc)
+                {
+                    <a class="am-nav @(DangO(m) ? "dang-chon" : null)" aria-current="@(DangO(m) ? "page" : null)"
+                       asp-area="@m.Khu" asp-controller="@m.Ctrl" asp-action="@m.Action">
+                        <partial name="/Views/Shared/_BieuTuong.cshtml" model="m.Hinh" />@m.Ten
+                    </a>
+                }
+            }
+        </nav>
+
+        <div class="am-toi">
+            <span class="am-avatar" aria-hidden="true">@(ten.Length > 0 ? ten[..1].ToUpper() : "?")</span>
+            <span class="am-toi-ten">@ten<small>@(laAdmin ? "Quản trị hệ thống" : "Nhân viên bán hàng")</small></span>
+            <form method="post" asp-area="" asp-controller="Account" asp-action="Logout">
+                <button type="submit" class="am-thoat" aria-label="Đăng xuất" title="Đăng xuất">
+                    <partial name="/Views/Shared/_BieuTuong.cshtml" model='"thoat"' />
+                </button>
+            </form>
+        </div>
+    </aside>
+    <button type="button" class="am-man" aria-label="Đóng menu" tabindex="-1"></button>
+
+    <div class="am-cot-phai">
+        <header class="am-header">
+            <button type="button" class="am-nut-menu" aria-label="Mở menu" aria-controls="menuQuanTri" aria-expanded="false">
+                <partial name="/Views/Shared/_BieuTuong.cshtml" model='"menu"' />
+            </button>
+            <p class="am-vi-tri">@(khu == "Admin" ? "Quản trị" : "Bán hàng") <span aria-hidden="true">/</span> <strong>@tieuDe</strong></p>
+            <span class="am-ngay">@DateTime.Today.ToString("dd/MM/yyyy")</span>
+            <a class="am-nut-nho" asp-area="" asp-controller="Home" asp-action="Index" target="_blank" rel="noopener">
+                <partial name="/Views/Shared/_BieuTuong.cshtml" model='"mongoai"' /><span>Xem trang khách</span>
+            </a>
+            <a class="am-nut-nho dam" asp-area="Staff" asp-controller="DonHang" asp-action="TaiQuay">
+                <partial name="/Views/Shared/_BieuTuong.cshtml" model='"them"' /><span>Đơn tại quầy</span>
+            </a>
+        </header>
+
+        <main class="am-noidung @(khu == "Staff" ? "staff" : null)">
+            @if (TempData["Loi"] is string loi)
+            {
+                <div class="am-thongbao loi" role="alert">@loi</div>
+            }
+            @if (TempData["ThongBao"] is string tb)
+            {
+                <div class="am-thongbao ok" role="status">@tb</div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

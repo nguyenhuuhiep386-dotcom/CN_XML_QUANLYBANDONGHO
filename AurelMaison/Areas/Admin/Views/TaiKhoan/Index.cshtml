@@ -19,9 +19,19 @@
 <nav class="am-hang-nut" aria-label="Lọc theo vai trò">
     @foreach (var (ma, ten) in vaiTroLoc)
     {
-        <a class="am-nut-nho @((Model.VaiTro ?? "") == ma ? "dam" : null)" asp-action="Index" asp-route-vaiTro="@(ma == "" ? null : ma)">@ten</a>
+        <a class="am-nut-nho @((Model.VaiTro ?? "") == ma ? "dam" : null)" asp-action="Index" asp-route-vaiTro="@(ma == "" ? null : ma)" asp-route-tuKhoa="@Model.TuKhoa">@ten</a>
     }
 </nav>
+
+<form method="get" class="am-loc" role="search">
+    <input type="hidden" name="vaiTro" value="@Model.VaiTro" />
+    <div class="am-truong rong">
+        <label for="tuKhoa">Tìm theo họ tên, email, số điện thoại</label>
+        <input class="am-o nho" id="tuKhoa" name="tuKhoa" value="@Model.TuKhoa" placeholder="Ví dụ: thu ha, 0905" />
+    </div>
+    <button type="submit" class="am-nut-nho dam">Tìm</button>
+    <a class="am-nut-nho" asp-action="Index">Xóa lọc</a>
+</form>
 
 <div class="am-bang-boc">
     <table class="am-bang">
@@ -37,7 +47,7 @@
                     <td>@HienThi.VaiTro(d.VaiTro)</td>
                     <td><span class="am-nhan @(d.TrangThai == TrangThaiTaiKhoan.Khoa ? "xau" : "tot")">@HienThi.TrangThaiTaiKhoan(d.TrangThai)</span></td>
                     <td class="thao-tac">
-                        <a class="am-nut-nho @(chon?.MaTK == d.MaTK ? "dam" : null)" asp-action="Index" asp-route-vaiTro="@Model.VaiTro" asp-route-chon="@d.MaTK" asp-fragment="phanQuyen">Phân quyền</a>
+                        <a class="am-nut-nho @(chon?.MaTK == d.MaTK ? "dam" : null)" asp-action="Index" asp-route-vaiTro="@Model.VaiTro" asp-route-tuKhoa="@Model.TuKhoa" asp-route-chon="@d.MaTK" asp-fragment="phanQuyen">Quản lý</a>
                     </td>
                 </tr>
             }
@@ -49,46 +59,99 @@
     </table>
 </div>
 
-<div class="am-hai-cot" id="phanQuyen" style="grid-template-columns: 1fr 1fr">
-    <form method="post" asp-action="CapNhat" class="am-khoi">
-        <h2 class="am-khoi-tieude">Phân quyền</h2>
-        @if (chon == null)
+@* Chưa chọn tài khoản thì chỉ còn khung tạo mới, trải hết chiều ngang. *@
+<div class="@(chon == null ? null : "am-hai-cot deu")" id="phanQuyen">
+    @if (chon != null)
+    {
+        <form method="post" asp-action="CapNhat" class="am-khoi"
+              data-khoa="@TrangThaiTaiKhoan.Khoa" data-hoi="Khóa tài khoản @chon.Email? Người này sẽ không đăng nhập được."
+              onsubmit="return this.elements.trangThai.value !== this.dataset.khoa || confirm(this.dataset.hoi);">
+            <h2 class="am-khoi-tieude">Phân quyền</h2>
+        <input type="hidden" name="maTK" value="@chon.MaTK" />
+        <div class="am-truong">
+            <span class="am-nhan-truong">Tài khoản</span>
+            <div class="am-o">@chon.Email · @chon.HoTen · @chon.MaTK</div>
+        </div>
+        <div class="am-truong">
+            <label for="vaiTro">Vai trò</label>
+            <select class="am-o" id="vaiTro" name="vaiTro">
+                <option value="@VaiTro.KhachHang" selected="@(chon.VaiTro == VaiTro.KhachHang)">Khách hàng</option>
+                <option value="@VaiTro.NhanVien" selected="@(chon.VaiTro == VaiTro.NhanVien)">Nhân viên bán hàng</option>
+                <option value="@VaiTro.Admin" selected="@(chon.VaiTro == VaiTro.Admin)">Admin</option>
+            </select>
+        </div>
+        <div class="am-truong">
+            <label for="trangThai">Trạng thái</label>
+            <select class="am-o" id="trangThai" name="trangThai">
+                <option value="@TrangThaiTaiKhoan.HoatDong" selected="@(chon.TrangThai == TrangThaiTaiKhoan.HoatDong)">Hoạt động</option>
+                <option value="@TrangThaiTaiKhoan.Khoa" selected="@(chon.TrangThai == TrangThaiTaiKhoan.Khoa)">Khóa</option>
+            </select>
+        </div>
+        @if (laChinhMinh)
         {
-            <p class="am-chu-thich">Bấm "Phân quyền" ở một dòng trong bảng để đổi vai trò hoặc khóa tài khoản.</p>
+            <p class="am-chu-thich">Đây là tài khoản bạn đang dùng: không thể tự khóa hoặc tự hạ quyền.</p>
         }
         else
         {
+            <p class="am-chu-thich">Người dùng đang đăng nhập sẽ bị đăng xuất ngay ở lần bấm kế tiếp. Vai trò mới chưa có hồ sơ thì hệ thống tự tạo.</p>
+        }
+        <button type="submit" class="am-nut rong-400">Lưu quyền tài khoản</button>
+        </form>
+    }
+
+    @if (chon?.ChucVu != null)
+    {
+        <form method="post" asp-action="SuaHoSo" class="am-khoi">
+            <h2 class="am-khoi-tieude">Thông tin nhân viên</h2>
             <input type="hidden" name="maTK" value="@chon.MaTK" />
             <div class="am-truong">
-                <span class="am-nhan-truong">Tài khoản</span>
-                <div class="am-o">@chon.Email · @chon.HoTen · @chon.MaTK</div>
+                <label for="Sua_HoTen">Họ tên</label>
+                <input class="am-o" id="Sua_HoTen" name="hoTen" value="@chon.HoTen" required maxlength="100" />
+            </div>
+            <div class="am-luoi-2">
+                <div class="am-truong">
+                    <label for="Sua_Sdt">Số điện thoại</label>
+                    <input class="am-o" id="Sua_Sdt" name="soDienThoai" value="@chon.SoDienThoai" inputmode="numeric" pattern="\d{9,15}" />
+                </div>
+                <div class="am-truong">
+                    <label for="Sua_ChucVu">Chức vụ</label>
+                    <input class="am-o" id="Sua_ChucVu" name="chucVu" value="@chon.ChucVu" required maxlength="50" />
+                </div>
+            </div>
+            <button type="submit" class="am-nut">Lưu thông tin</button>
+        </form>
+    }
+
+    @if (chon != null && !laChinhMinh)
+    {
+        <form method="post" asp-action="DatLaiMatKhau" class="am-khoi"
+              data-hoi="Đặt lại mật khẩu của @chon.Email? Mật khẩu cũ sẽ không dùng được nữa." onsubmit="return confirm(this.dataset.hoi);">
+            <h2 class="am-khoi-tieude">Đặt lại mật khẩu</h2>
+            <p class="am-khoi-phu">Dùng khi người dùng quên mật khẩu. Đặt mật khẩu tạm rồi gửi cho họ.</p>
+            <input type="hidden" name="maTK" value="@chon.MaTK" />
+            <div class="am-truong">
+                <label for="Dat_MatKhau">Mật khẩu tạm mới</label>
+                <input class="am-o" id="Dat_MatKhau" name="matKhauTam" type="text" minlength="6" required autocomplete="off" />
+            </div>
+            <button type="submit" class="am-nut">Đặt lại mật khẩu</button>
+        </form>
+    }
+
+    @if (laChinhMinh)
+    {
+        <form method="post" asp-action="DoiMatKhauCuaToi" class="am-khoi">
+            <h2 class="am-khoi-tieude">Đổi mật khẩu của bạn</h2>
+            <div class="am-truong">
+                <label for="Doi_Cu">Mật khẩu hiện tại</label>
+                <input class="am-o" id="Doi_Cu" name="matKhauCu" type="password" required autocomplete="current-password" />
             </div>
             <div class="am-truong">
-                <label for="vaiTro">Vai trò</label>
-                <select class="am-o" id="vaiTro" name="vaiTro">
-                    <option value="@VaiTro.KhachHang" selected="@(chon.VaiTro == VaiTro.KhachHang)">Khách hàng</option>
-                    <option value="@VaiTro.NhanVien" selected="@(chon.VaiTro == VaiTro.NhanVien)">Nhân viên bán hàng</option>
-                    <option value="@VaiTro.Admin" selected="@(chon.VaiTro == VaiTro.Admin)">Admin</option>
-                </select>
+                <label for="Doi_Moi">Mật khẩu mới (ít nhất 6 ký tự)</label>
+                <input class="am-o" id="Doi_Moi" name="matKhauMoi" type="password" minlength="6" required autocomplete="new-password" />
             </div>
-            <div class="am-truong">
-                <label for="trangThai">Trạng thái</label>
-                <select class="am-o" id="trangThai" name="trangThai">
-                    <option value="@TrangThaiTaiKhoan.HoatDong" selected="@(chon.TrangThai == TrangThaiTaiKhoan.HoatDong)">Hoạt động</option>
-                    <option value="@TrangThaiTaiKhoan.Khoa" selected="@(chon.TrangThai == TrangThaiTaiKhoan.Khoa)">Khóa</option>
-                </select>
-            </div>
-            @if (laChinhMinh)
-            {
-                <p class="am-chu-thich">Đây là tài khoản bạn đang dùng: không thể tự khóa hoặc tự hạ quyền.</p>
-            }
-            else
-            {
-                <p class="am-chu-thich">Người dùng đang đăng nhập sẽ bị đăng xuất ngay ở lần bấm kế tiếp. Vai trò mới chưa có hồ sơ thì hệ thống tự tạo.</p>
-            }
-            <button type="submit" class="am-nut rong-400">Lưu quyền tài khoản</button>
-        }
-    </form>
+            <button type="submit" class="am-nut">Đổi mật khẩu</button>
+        </form>
+    }
 
     <form method="post" asp-action="TaoNhanVien" class="am-khoi">
         <h2 class="am-khoi-tieude">Tạo tài khoản nhân viên</h2>

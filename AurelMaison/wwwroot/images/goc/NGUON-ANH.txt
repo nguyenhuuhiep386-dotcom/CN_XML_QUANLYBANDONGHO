@@ -1,0 +1,24 @@
+﻿Ảnh thật lấy từ Wikimedia Commons, giữ nguyên nội dung, chỉ thu nhỏ.
+Tệp | Tên hiển thị | Tên gốc | Tác giả | Giấy phép | Nguồn
+DH001/1.jpg | Chính diện | Rolex Datejust 126234.jpg | ajay_suresh | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Rolex_Datejust_126234.jpg
+DH001/2.jpg | Góc nghiêng | Rolex Datejust 36 - At an Angle (50826143003).jpg | ajay_suresh | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Rolex_Datejust_36_-_At_an_Angle_(50826143003).jpg
+DH001/3.jpg | Cận mặt số | Rolex Datejust 36 - Rolex Crown (50826142188).jpg | ajay_suresh | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Rolex_Datejust_36_-_Rolex_Crown_(50826142188).jpg
+DH001/4.jpg | Trên da xanh | Rolex Datejust 36 - Black Sunburst Dial (50826887656).jpg | ajay_suresh | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Rolex_Datejust_36_-_Black_Sunburst_Dial_(50826887656).jpg
+DH001/5.jpg | Trên gối trưng bày | Rolex Datejust 36 - Presentation Ready (50826141683).jpg | ajay_suresh | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Rolex_Datejust_36_-_Presentation_Ready_(50826141683).jpg
+DH001/6.jpg | Cạnh hộp | Rolex Datejust 36 - On Display (50826140918).jpg | ajay_suresh | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Rolex_Datejust_36_-_On_Display_(50826140918).jpg
+DH001/7.jpg | Trong hộp | Rolex Datejust 36 - Ready in the Box (50826141328).jpg | ajay_suresh | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Rolex_Datejust_36_-_Ready_in_the_Box_(50826141328).jpg
+DH002/1.jpg | Chính diện (cùng dòng) | Cartier Santos wristwatch.jpg | Pittigrilli | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Cartier_Santos_wristwatch.jpg
+DH002/2.jpg | Bản Galbée (cùng dòng) | Santos de Cartier Galbee, designed by Louis Cartier, 1904 - Design Museum, Kensington - London - DSC01585.jpg | Daderot | CC0 | https://commons.wikimedia.org/wiki/File:Santos_de_Cartier_Galbee,_designed_by_Louis_Cartier,_1904_-_Design_Museum,_Kensington_-_London_-_DSC01585.jpg
+DH002/3.jpg | Trên cổ tay (cùng dòng) | Cartier Santos 100 medium.jpg | EMore98 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Cartier_Santos_100_medium.jpg
+DH003/1.jpg | Chính diện (cùng dòng) | Patek Philippe Calatrava, dress watch per eccellenza.jpg | Clyde94 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Patek_Philippe_Calatrava,_dress_watch_per_eccellenza.jpg
+DH003/2.jpg | Cận mặt số (cùng dòng) | Calatrava1.jpg | User:Jeff Muscato | Public domain | https://commons.wikimedia.org/wiki/File:Calatrava1.jpg
+DH003/3.jpg | Tại tủ trưng bày (cùng dòng) | Patek-Philippe MG 2581.jpg | Rama | CC BY-SA 2.0 fr | https://commons.wikimedia.org/wiki/File:Patek-Philippe_MG_2581.jpg
+DH004/1.jpg | Trên cổ tay (cùng dòng) | Audemars Piguet Royal Oak ref. 15202.jpg | OpaleHorse | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Audemars_Piguet_Royal_Oak_ref._15202.jpg
+DH004/2.png | Mặt trắng (cùng dòng) | Royal Oak Automatic .png | Bugattiben48 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Royal_Oak_Automatic_.png
+DH004/3.jpg | Trong hộp (cùng dòng) | Audemars 2385.jpg | Magnus26 | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Audemars_2385.jpg
+DH005/1.jpg | Chính diện | OMEGA-Speedmaster-Professional-Front.jpg | Torsten Bolten | Public domain | https://commons.wikimedia.org/wiki/File:OMEGA-Speedmaster-Professional-Front.jpg
+DH005/2.jpg | Trước, sau và phụ kiện | Omega Speedmaster compilation pp01.jpg | Auge=mit | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Omega_Speedmaster_compilation_pp01.jpg
+DH005/3.jpg | Cạnh bên | Side view on Omega Speedmaster (cropped).jpg | Auge=mit | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Side_view_on_Omega_Speedmaster_(cropped).jpg
+DH005/4.jpg | Nút bấm | Detailed view from rear on chronograph pushers and folding clasp of an Omega Speedmaster Professional wristwatch (cropped).jpg | Auge=mit | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Detailed_view_from_rear_on_chronograph_pushers_and_folding_clasp_of_an_Omega_Speedmaster_Professional_wristwatch_(cropped).jpg
+DH005/5.jpg | Khóa dây | Folding clasp of an Omega Speedmaster Professional wristwatch.jpg | Auge=mit | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Folding_clasp_of_an_Omega_Speedmaster_Professional_wristwatch.jpg
+DH005/6.jpg | Huy hiệu mặt lưng | Backside (caseback) of an Omega Speedmaster Professional chronograph watch ("Moon watch").jpg | Auge=mit | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Backside_(caseback)_of_an_Omega_Speedmaster_Professional_chronograph_watch_(%22Moon_watch%22).jpg

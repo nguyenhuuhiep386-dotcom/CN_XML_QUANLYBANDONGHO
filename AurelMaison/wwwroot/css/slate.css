@@ -1,0 +1,141 @@
+/* Kiểu "Boutique Slate - Xám khói trầm" cho trang khách. Nạp sau modern.css, chỉ đổi màu.
+   Muốn quay lại bản nền kem: xoá dòng <link> slate.css trong _CustomerLayout.cshtml.
+   Nền #222625 · Thẻ #181B1A · Chữ trắng ngà #F4F1EA · Vàng đồng #C8A96A */
+
+body.customer:not(.action-login) {
+    --am-xanh: #c8a96a;
+    --am-vang-sang: #c8a96a;
+    --am-bong: 0 1px 2px rgba(0, 0, 0, .25), 0 16px 34px -18px rgba(0, 0, 0, .6);
+    --am-bong-noi: 0 2px 4px rgba(0, 0, 0, .3), 0 30px 52px -22px rgba(0, 0, 0, .75);
+}
+body.customer:not(.action-login),
+body.customer.action-login { background: #222625; }
+body.customer:not(.action-login) .main {
+    --ink: #f4f1ea;
+    --green: #181b1a;
+    --deep: #222625;
+    --paper: #222625;
+    --white: #181b1a;
+    --line: rgba(244, 241, 234, .1);
+    --muted: #a9b0ad;
+    --gold: #c8a96a;
+    --mint: #2c3230;
+}
+
+/* ===== Header và chân trang ===== */
+body.customer .top { background: rgba(24, 27, 26, .9); border-bottom-color: rgba(200, 169, 106, .18); }
+body.customer .foot,
+body.customer.action-login .foot { background: #181b1a; border-top: 1px solid rgba(244, 241, 234, .08); }
+
+/* ===== Nút: nền vàng đồng, chữ tối ===== */
+body.customer:not(.action-login) .main :is(.button, button):not(.quiet):not(.outline):not(.dossier-close) {
+    background: #c8a96a;
+    color: #181b1a;
+    box-shadow: 0 10px 22px -12px rgba(200, 169, 106, .55);
+}
+body.customer:not(.action-login) .main :is(.button, button):not(.quiet):not(.outline):not(.dossier-close):hover { background: #d9bd83; color: #181b1a; }
+body.customer:not(.action-login) .main :is(.button.outline, .outline) { border-color: rgba(200, 169, 106, .5); color: #e7d8b6; }
+body.customer:not(.action-login) .main :is(.button.outline, .outline):hover { background: #c8a96a; border-color: #c8a96a; color: #181b1a; }
+
+/* ===== Chữ phụ và ô nhập ===== */
+body.customer:not(.action-login) .main label,
+body.customer:not(.action-login) .main .filters label { color: #cfd3cf; }
+body.customer:not(.action-login) .main :is(input, textarea, select):not([type="range"], [type="checkbox"], [type="radio"]) {
+    border-color: rgba(244, 241, 234, .14);
+    background: #222625;
+    color: #f4f1ea;
+    color-scheme: dark;
+}
+body.customer:not(.action-login) .main :is(input, textarea, select):focus { border-color: #c8a96a; background: #222625; box-shadow: 0 0 0 4px rgba(200, 169, 106, .18); }
+
+/* ===== Dải thương hiệu và khu nổi bật ===== */
+body.customer .main .brand-strip { background: #181b1a; border: 1px solid rgba(244, 241, 234, .08); }
+body.customer .main .featured-section::before { background: #222625; }
+
+/* ===== Thẻ sản phẩm ===== */
+body.customer:not(.action-login) .main .product-card { border-color: rgba(244, 241, 234, .07); background: #181b1a; }
+body.customer:not(.action-login) .main .product-card:hover { border-color: rgba(200, 169, 106, .55); }
+body.customer:not(.action-login) .main .product-card .product-price { border-top-color: rgba(244, 241, 234, .09); }
+body.customer:not(.action-login) .main .product-card .product-price strong { color: #c8a96a; }
+body.customer:not(.action-login) .main .product-card .stock { background: rgba(150, 190, 165, .14); color: #b9d3c3; }
+body.customer:not(.action-login) .main .product-card .stock.soldout { background: rgba(214, 150, 110, .16); color: #e4b595; }
+body.customer:not(.action-login) .main .photo-cta { background: rgba(24, 27, 26, .92); color: #f4f1ea; }
+
+/* ===== Khối đặt lịch và cam kết dịch vụ ===== */
+body.customer .main .showroom-banner {
+    border: 1px solid rgba(200, 169, 106, .2);
+    background: radial-gradient(circle at 88% 12%, rgba(200, 169, 106, .22), transparent 46%), linear-gradient(125deg, #2c3130, #181b1a 70%);
+}
+body.customer .main .service-strip > div { border-color: rgba(244, 241, 234, .07); background: #181b1a; }
+body.customer .main .service-strip .icon { background: #2c3230; color: #c8a96a; }
+
+/* ===== Khối ở các trang còn lại ===== */
+body.customer:not(.action-login) .main :is(.filters, .panel, .empty-state, .result, .info-panel, .tabs, .account-sidebar, .warranty-card, .cart-items, .summary, .table-wrap, .auth-layout),
+body.customer:not(.action-login) .main :is(.booking-layout, .account-layout) :is(.panel, .info-panel, .tabs) {
+    border-color: rgba(244, 241, 234, .08);
+    background: #181b1a;
+}
+body.customer:not(.action-login) .main .auth-form { background: #181b1a; }
+body.customer:not(.action-login) .main .auth-art { background: #121514; }
+body.customer:not(.action-login) .main .feature { border-color: rgba(244, 241, 234, .08); }
+body.customer:not(.action-login) .main th { background: #262b2a; color: #c8a96a; }
+body.customer:not(.action-login) .main td,
+body.customer:not(.action-login) .main th { border-color: rgba(244, 241, 234, .09); }
+body.customer:not(.action-login) .main .pill { background: rgba(150, 190, 165, .14); color: #b9d3c3; }
+body.customer:not(.action-login) .main .pill.pending { background: rgba(200, 169, 106, .16); color: #e6cd95; }
+body.customer:not(.action-login) .main .pill.cancelled { background: rgba(214, 150, 110, .16); color: #e4b595; }
+body.customer:not(.action-login) .main .notice { border-color: rgba(150, 190, 165, .35); background: #223029; color: #d3e6da; }
+body.customer:not(.action-login) .main .notice.error { border-color: rgba(214, 130, 110, .4); background: #33221e; color: #f0c7b8; }
+body.customer:not(.action-login) .main .detail-info .stock { color: #b9d3c3; }
+body.customer:not(.action-login) .main .detail-info .stock.soldout { color: #e4b595; }
+
+/* ===== Hộp hồ sơ kỹ thuật ===== */
+body.customer .main .technical-dossier { background: #181b1a; }
+
+/* ===== Trang đăng nhập ===== */
+body.customer.action-login .main .login-stage,
+body.customer.action-login .main .login-stage.is-ready:not(.is-open) {
+    background: radial-gradient(circle at 86% 8%, rgba(200, 169, 106, .2), transparent 42%), linear-gradient(135deg, #2f3433, #181b1a 68%);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .3), 0 36px 60px -28px rgba(0, 0, 0, .7);
+}
+body.customer.action-login .main .login-stage .aurel-input { background: rgba(14, 16, 15, .65); }
+
+/* ===== Ảnh nền ===== */
+body.customer { overflow-x: clip; }
+
+/* Bộ máy đồng hồ mờ phía sau khu sản phẩm, hai mép tan vào nền xám */
+body.customer .main .featured-section { padding-top: 96px; }
+body.customer .main .featured-section::before {
+    background:
+        linear-gradient(180deg, #222625 0%, rgba(34, 38, 37, .7) 22%, rgba(34, 38, 37, .8) 70%, #222625 100%),
+        url("../images/movement-bg.jpg") center / cover no-repeat;
+}
+body.customer:not(.action-login) .main .featured-section .product-card { box-shadow: 0 26px 48px -22px rgba(0, 0, 0, .85); }
+
+/* Đồng hồ trên đá ở bên phải khối đặt lịch */
+body.customer .main .showroom-banner { grid-template-columns: 110px minmax(0, 1fr); min-height: 380px; align-content: center; row-gap: 24px; background: #181b1a; }
+body.customer .main .showroom-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 47%;
+    background: url("../images/boutique-hero.jpg") 40% center / cover no-repeat;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 42%);
+    mask-image: linear-gradient(90deg, transparent, #000 42%);
+}
+body.customer .main .showroom-banner > * { position: relative; z-index: 1; }
+body.customer .main .showroom-banner > :not(.showroom-number) { grid-column: 2; max-width: 52%; }
+body.customer .main .showroom-banner > .showroom-number { grid-column: 1; grid-row: 1 / span 2; }
+body.customer .main .showroom-banner > .button { justify-self: start; }
+
+@media (max-width: 850px) {
+    body.customer .main .showroom-banner { grid-template-columns: 1fr; min-height: 0; padding-top: 270px; row-gap: 20px; }
+    body.customer .main .showroom-banner::after {
+        inset: 0 0 auto 0;
+        height: 290px;
+        -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent);
+        mask-image: linear-gradient(180deg, #000 60%, transparent);
+    }
+    body.customer .main .showroom-banner > :not(.showroom-number) { grid-column: 1; max-width: none; }
+    body.customer .main .showroom-banner > .showroom-number { display: none; }
+    body.customer .main .featured-section { padding-top: 56px; }
+}

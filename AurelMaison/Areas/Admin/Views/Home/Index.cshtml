@@ -1,43 +1,87 @@
+@using AurelMaison.Areas.Staff.Models
 @model TongQuanHeThong
 @{
     ViewData["Title"] = "Tổng quan";
     var chiec = Model.ChiecTheoTrangThai;
 }
 
-<p class="am-duongdan">AUREL / Tổng quan hệ thống</p>
-<h1 class="am-tieude">Bức tranh kinh doanh</h1>
-<p class="am-mota">AUREL Maison · Tháng @Model.Thang.ToString("MM/yyyy")</p>
+<section class="am-banner">
+    <div>
+        <h1>Xin chào, @User.Identity?.Name</h1>
+        <p>Bức tranh kinh doanh tháng @Model.Thang.ToString("MM/yyyy"): @Model.SoDonDangXuLy đơn đang xử lý, @Model.SapHet.Count mẫu sắp hết hàng.</p>
+    </div>
+    <div class="am-hang-nut">
+        <a class="am-nut" asp-controller="DongHo" asp-action="Them">Thêm đồng hồ</a>
+        <a class="am-nut phu" asp-controller="Kho" asp-action="Index" asp-fragment="nhapKho">Nhập kho</a>
+    </div>
+</section>
 
 <section class="am-chiso" aria-label="Chỉ số chính">
-    <div class="am-the">
-        <span class="am-the-nhan">Doanh thu hoàn tất</span>
+    <a class="am-the" asp-controller="BaoCao" asp-action="Index">
+        <partial name="/Views/Shared/_BieuTuong.cshtml" model='"tien"' />
+        <span class="am-the-nhan">Doanh thu tháng này</span>
         <span class="am-the-so">@HienThi.TienGon(Model.DoanhThuThang)</span>
         <span class="am-the-chu">@Model.SoDonHoanTatThang đơn hoàn tất</span>
-    </div>
-    <div class="am-the">
+    </a>
+    <a class="am-the" asp-controller="Kho" asp-action="Index" asp-route-trangThai="@TrangThaiChiec.ConHang">
+        <partial name="/Views/Shared/_BieuTuong.cshtml" model='"dongho"' />
         <span class="am-the-nhan">Đồng hồ còn hàng</span>
         <span class="am-the-so">@chiec.GetValueOrDefault(TrangThaiChiec.ConHang) chiếc</span>
-        <span class="am-the-chu">@Model.SoMauDangBan mẫu đồng hồ đang bán</span>
-    </div>
-    <div class="am-the">
+        <span class="am-the-chu">@Model.SoMauDangBan mẫu đang bán</span>
+    </a>
+    <a class="am-the" asp-area="Staff" asp-controller="DonHang" asp-action="Index">
+        <partial name="/Views/Shared/_BieuTuong.cshtml" model='"don"' />
         <span class="am-the-nhan">Đơn đang xử lý</span>
-        <span class="am-the-so">@Model.SoDonDangXuLy.ToString("00")</span>
+        <span class="am-the-so">@Model.SoDonDangXuLy</span>
         <span class="am-the-chu">Chờ xác nhận, đã xác nhận, đang giao</span>
-    </div>
+    </a>
 </section>
 
 <section class="am-khoi">
-    <h2 class="am-khoi-tieude">Doanh thu theo tuần</h2>
-    <div class="am-tuan">
-        @foreach (var (nhan, doanhThu) in Model.TheoTuan)
-        {
-            <div class="am-tuan-o">
-                <span>@nhan</span>
-                <strong>@(doanhThu == 0 ? "0" : HienThi.TienGon(doanhThu).Replace(" ₫", ""))</strong>
-            </div>
-        }
-    </div>
+    <h2 class="am-khoi-tieude">Doanh thu 6 tháng gần đây</h2>
+    <partial name="_BieuDoCot" model="Model.SauThang" />
 </section>
+
+<div class="am-hai-cot deu">
+    <section class="am-khoi">
+        <h2 class="am-khoi-tieude">Đơn mới nhất</h2>
+        @if (Model.DonMoi.Count == 0)
+        {
+            <p class="am-chu-thich">Chưa có đơn hàng nào.</p>
+        }
+        <ul class="am-ds">
+            @foreach (var d in Model.DonMoi)
+            {
+                <li>
+                    <a asp-area="Staff" asp-controller="DonHang" asp-action="ChiTiet" asp-route-id="@d.MaDon">
+                        <span><strong>@d.MaDon</strong> · @d.TenNguoiNhan<small>@HienThi.NgayGio(d.NgayDat) · @HienThi.Tien(d.TongTien)</small></span>
+                        <span class="am-nhan @(d.TrangThai == TrangThaiDon.HoanTat ? "tot" : d.TrangThai == TrangThaiDon.DaHuy ? "xau" : null)">@StaffHienThi.TrangThai(d.TrangThai)</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </section>
+
+    <section class="am-khoi">
+        <h2 class="am-khoi-tieude">Sắp hết hàng</h2>
+        <p class="am-khoi-phu">Mẫu đang bán còn từ 1 chiếc trở xuống.</p>
+        @if (Model.SapHet.Count == 0)
+        {
+            <p class="am-chu-thich">Mọi mẫu đang bán đều còn từ 2 chiếc.</p>
+        }
+        <ul class="am-ds">
+            @foreach (var m in Model.SapHet)
+            {
+                <li>
+                    <a asp-controller="Kho" asp-action="Index" asp-route-maMau="@m.MaMau" asp-fragment="nhapKho">
+                        <span><strong>@m.TenMau</strong><small>@m.MaMau · bấm để nhập thêm</small></span>
+                        <span class="am-nhan @(m.ConHang == 0 ? "xau" : "canh")">@(m.ConHang == 0 ? "Hết hàng" : $"Còn {m.ConHang}")</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </section>
+</div>
 
 <section class="am-khoi">
     <h2 class="am-khoi-tieude">Kho theo trạng thái</h2>
@@ -51,9 +95,3 @@
         }
     </div>
 </section>
-
-<div class="am-hang-nut">
-    <a class="am-nut rong-400" asp-controller="BaoCao" asp-action="Index">Xem báo cáo chi tiết</a>
-    <a class="am-nut phu rong-300" asp-controller="Kho" asp-action="Index">Serial / nhập kho</a>
-    <a class="am-nut phu rong-300" asp-controller="TaiKhoan" asp-action="Index">Tài khoản &amp; quyền</a>
-</div>

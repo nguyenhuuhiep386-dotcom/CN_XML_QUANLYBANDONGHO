@@ -5,7 +5,12 @@
 }
 
 <p class="am-duongdan">AUREL / Serial &amp; nhập kho</p>
-<h1 class="am-tieude">Hồ sơ từng chiếc</h1>
+<div class="am-dau-trang">
+    <h1 class="am-tieude">Hồ sơ từng chiếc</h1>
+    <div class="am-hang-nut">
+        <a class="am-nut" asp-action="Index" asp-fragment="nhapKho">+ Nhập kho</a>
+    </div>
+</div>
 <p class="am-mota">Mỗi chiếc được quản lý bằng một serial duy nhất.</p>
 
 @if (ViewData["Loi"] is string loi)
@@ -13,8 +18,19 @@
     <div class="am-thongbao loi" role="alert">@loi</div>
 }
 
-<form method="get" class="am-loc">
+<nav class="am-tab" aria-label="Chọn danh sách">
+    <a asp-action="Index" aria-current="@(Model.TabPhieu ? null : "page")">Từng chiếc</a>
+    <a asp-action="Index" asp-route-tab="phieu" aria-current="@(Model.TabPhieu ? "page" : null)">Phiếu nhập (@Model.Phieu.Count)</a>
+</nav>
+
+@if (!Model.TabPhieu)
+{
+<form method="get" class="am-loc" role="search">
     <div class="am-truong rong">
+        <label for="tuKhoa">Tìm theo serial</label>
+        <input class="am-o nho" id="tuKhoa" name="tuKhoa" value="@Model.TuKhoa" placeholder="Ví dụ: DEMO003" />
+    </div>
+    <div class="am-truong">
         <label for="locMau">Mẫu</label>
         <select class="am-o nho" id="locMau" name="maMau">
             <option value="">Tất cả mẫu</option>
@@ -41,7 +57,7 @@
 <div class="am-bang-boc">
     <table class="am-bang">
         <thead>
-            <tr><th>Serial</th><th>Mẫu</th><th>Tình trạng</th><th>Kho</th><th>Phiếu nhập</th></tr>
+            <tr><th>Serial</th><th>Mẫu</th><th>Tình trạng</th><th>Kho</th><th>Phiếu nhập</th><th class="thao-tac"><span class="visually-hidden">Thao tác</span></th></tr>
         </thead>
         <tbody>
             @foreach (var c in Model.DanhSach)
@@ -57,12 +73,28 @@
                     <td>@c.TenMau <span class="am-chu-thich">(@c.MaMau)</span></td>
                     <td>@HienThi.TinhTrangDayDu(c.TinhTrang, c.CoHop, c.CoGiayTo)</td>
                     <td><span class="am-nhan @nhan">@HienThi.TrangThaiChiec(c.TrangThai)</span></td>
-                    <td>@c.MaPN</td>
+                    <td><a asp-action="DaNhap" asp-route-id="@c.MaPN">@c.MaPN</a></td>
+                    <td class="thao-tac">
+                        @if (c.TrangThai is TrangThaiChiec.ConHang or TrangThaiChiec.KhongBan)
+                        {
+                            var banLai = c.TrangThai == TrangThaiChiec.KhongBan;
+                            <form method="post" asp-action="DoiBan" class="am-nho"
+                                  data-hoi="@(banLai ? null : $"Chuyển serial {c.Serial} sang không bán? Chiếc này sẽ không còn tính vào tồn kho.")"
+                                  onsubmit="return !this.dataset.hoi || confirm(this.dataset.hoi);">
+                                <input type="hidden" name="serial" value="@c.Serial" />
+                                <input type="hidden" name="ban" value="@(banLai ? "true" : "false")" />
+                                <input type="hidden" name="maMau" value="@Model.MaMau" />
+                                <input type="hidden" name="trangThai" value="@Model.TrangThai" />
+                                <input type="hidden" name="tuKhoa" value="@Model.TuKhoa" />
+                                <button type="submit" class="am-nut-nho">@(banLai ? "Bán lại" : "Không bán")</button>
+                            </form>
+                        }
+                    </td>
                 </tr>
             }
             @if (Model.DanhSach.Count == 0)
             {
-                <tr><td colspan="5" class="trong">Chưa có chiếc nào khớp bộ lọc.</td></tr>
+                <tr><td colspan="6" class="trong">Chưa có chiếc nào khớp bộ lọc.</td></tr>
             }
         </tbody>
     </table>
@@ -89,6 +121,7 @@
         </div>
     </div>
 
+    <div class="am-bang-boc">
     <table class="am-bang am-bang-nhap">
         <thead>
             <tr><th>Serial mới</th><th>Tình trạng</th><th>Có hộp</th><th>Có giấy tờ</th><th class="thao-tac"><span class="visually-hidden">Xóa dòng</span></th></tr>
@@ -118,17 +151,48 @@
             }
         </tbody>
     </table>
+    </div>
 
     <div class="am-hang-nut">
         <button type="button" class="am-nut phu rong-300" id="themDong">+ Thêm dòng serial</button>
         <button type="submit" class="am-nut rong-400">Ghi nhận nhập kho</button>
     </div>
 </form>
+}
+else
+{
+<div class="am-bang-boc">
+    <table class="am-bang">
+        <thead>
+            <tr><th>Phiếu</th><th>Ngày nhập</th><th>Người lập</th><th>Mẫu</th><th>Số chiếc</th><th>Ghi chú</th><th class="thao-tac"><span class="visually-hidden">Xem</span></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model.Phieu)
+            {
+                <tr>
+                    <td>@p.MaPN</td>
+                    <td>@HienThi.NgayGio(p.NgayNhap)</td>
+                    <td>@p.NguoiLap</td>
+                    <td>@p.Mau</td>
+                    <td>@p.SoChiec</td>
+                    <td>@p.GhiChu</td>
+                    <td class="thao-tac"><a class="am-nut-nho" asp-action="DaNhap" asp-route-id="@p.MaPN">Xem</a></td>
+                </tr>
+            }
+            @if (Model.Phieu.Count == 0)
+            {
+                <tr><td colspan="7" class="trong">Chưa có phiếu nhập nào.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+}
 
 @section Scripts {
     <script>
         (function () {
             var than = document.getElementById('dongNhap');
+            if (!than) return; // đang ở tab Phiếu nhập
             // Đánh lại chỉ số Dong[i] sau khi thêm/bỏ dòng để model binding đọc liền mạch.
             function danhSo() {
                 Array.prototype.forEach.call(than.rows, function (tr, i) {

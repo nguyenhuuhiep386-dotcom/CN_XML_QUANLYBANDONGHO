@@ -4,6 +4,9 @@ using System.Xml.Linq;
 
 namespace AurelMaison.Services;
 
+/// <summary>Một dòng trong danh sách phiếu nhập.</summary>
+public sealed record DongPhieuNhap(string MaPN, DateTime NgayNhap, string NguoiLap, string Mau, int SoChiec, string? GhiChu);
+
 /// <summary>
 /// Từng chiếc đồng hồ (ChiTietDongHo.xml) và phiếu nhập (PhieuNhap.xml).
 /// Tồn khả dụng của một mẫu = số chiếc ConHang; không có cột số lượng riêng.
@@ -61,6 +64,33 @@ public class KhoService
             GhiChu = (string?)e.Element("GhiChu")
         };
     }
+
+    /// <summary>Mọi phiếu nhập, mới nhất trước, kèm người lập, mẫu và số chiếc.</summary>
+    public List<DongPhieuNhap> LayDanhSachPhieu()
+    {
+        var chiec = LayDanhSachChiec().ToLookup(c => c.MaPN);
+        var tenNV = XmlHelper.Load("NhanVien").Root!.Elements("NhanVien")
+            .ToDictionary(e => (string?)e.Element("MaNV") ?? string.Empty, e => (string?)e.Element("HoTen") ?? string.Empty);
+
+        return XmlHelper.Load("PhieuNhap").Root!.Elements("PhieuNhap")
+            .Select(e =>
+            {
+                var maPN = (string?)e.Element("MaPN") ?? string.Empty;
+                var maNV = (string?)e.Element("MaNV") ?? string.Empty;
+                return new DongPhieuNhap(
+                    maPN,
+                    DateTime.TryParse((string?)e.Element("NgayNhap"), out var ngay) ? ngay : DateTime.MinValue,
+                    tenNV.GetValueOrDefault(maNV, maNV),
+                    string.Join(", ", chiec[maPN].Select(c => c.TenMau).Distinct()),
+                    chiec[maPN].Count(),
+                    (string?)e.Element("GhiChu"));
+            })
+            .OrderByDescending(p => p.NgayNhap).ThenByDescending(p => p.MaPN)
+            .ToList();
+    }
+
+    public string LayTenNhanVien(string maNV) =>
+        (string?)XmlHelper.TimTheoMa("NhanVien", "MaNV", maNV)?.Element("HoTen") ?? maNV;
 
     // ===== Nhập kho =====
 
@@ -183,6 +213,14 @@ public class KhoService
     /// <summary>DaGiu → DaBan (đơn hoàn tất).</summary>
     public KetQua DanhDauDaBan(IEnumerable<string> dsSerial) =>
         ChuyenTrangThai(dsSerial, TrangThaiChiec.DaGiu, TrangThaiChiec.DaBan);
+
+    /// <summary>ConHang → KhongBan: chiếc bị lỗi, trưng bày... Chiếc đang giữ hoặc đã bán thì không đổi được.</summary>
+    public KetQua NgungBanChiec(string serial) =>
+        ChuyenTrangThai([serial], TrangThaiChiec.ConHang, TrangThaiChiec.KhongBan);
+
+    /// <summary>KhongBan → ConHang.</summary>
+    public KetQua BanLaiChiec(string serial) =>
+        ChuyenTrangThai([serial], TrangThaiChiec.KhongBan, TrangThaiChiec.ConHang);
 
     private static KetQua ChuyenTrangThai(IEnumerable<string> dsSerial, string tu, string den)
     {

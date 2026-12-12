@@ -5,14 +5,24 @@
 }
 
 <p class="am-duongdan">AUREL / Đồng hồ &amp; kho</p>
-<h1 class="am-tieude">Danh mục đồng hồ</h1>
-<p class="am-mota">Mẫu sản phẩm và hồ sơ từng chiếc.</p>
-
-<div class="am-hang-nut">
-    <a class="am-nut rong-300" asp-action="Them">+ Thêm đồng hồ</a>
-    <a class="am-nut phu rong-330" asp-controller="Kho" asp-action="Index">Serial / nhập kho</a>
+<div class="am-dau-trang">
+    <h1 class="am-tieude">Danh mục đồng hồ</h1>
+    <div class="am-hang-nut">
+        @if (!Model.TabHang)
+        {
+            <a class="am-nut" asp-action="Them">+ Thêm đồng hồ</a>
+        }
+    </div>
 </div>
+<p class="am-mota">Mẫu sản phẩm và hãng sản xuất.</p>
 
+<nav class="am-tab" aria-label="Chọn danh sách">
+    <a asp-action="Index" aria-current="@(Model.TabHang ? null : "page")">Mẫu đồng hồ</a>
+    <a asp-action="Index" asp-route-tab="hang" aria-current="@(Model.TabHang ? "page" : null)">Hãng sản xuất (@Model.Hang.Count)</a>
+</nav>
+
+@if (!Model.TabHang)
+{
 <form method="get" class="am-loc" role="search">
     <div class="am-truong rong">
         <label for="tuKhoa">Tìm theo mã, tên, hãng</label>
@@ -59,14 +69,21 @@
                 var ngung = m.TrangThai == TrangThaiMau.NgungBan;
                 <tr class="@(ngung ? "mo" : null)">
                     <td>@m.MaMau</td>
-                    <td>@m.TenMau</td>
+                    <td>
+                        <span class="am-mau">
+                            @if (!string.IsNullOrEmpty(m.HinhAnh)) { <img src="@m.HinhAnh" alt="" width="44" height="44" loading="lazy" /> }
+                            @m.TenMau
+                        </span>
+                    </td>
                     <td>@m.TenHang</td>
                     <td>@HienThi.Tien(m.Gia)</td>
                     <td><a asp-controller="Kho" asp-action="Index" asp-route-maMau="@m.MaMau">@m.SoConHang chiếc</a></td>
                     <td><span class="am-nhan @(ngung ? "xau" : null)">@HienThi.TrangThaiMau(m.TrangThai)</span></td>
                     <td class="thao-tac">
                         <a class="am-nut-nho" asp-action="Sua" asp-route-id="@m.MaMau">Chỉnh sửa</a>
-                        <form method="post" asp-action="DoiTrangThai" asp-route-id="@m.MaMau" class="am-nho">
+                        <form method="post" asp-action="DoiTrangThai" asp-route-id="@m.MaMau" class="am-nho"
+                              data-hoi="@(ngung ? null : $"Ngừng bán {m.TenMau}? Mẫu sẽ ẩn khỏi trang khách.")"
+                              onsubmit="return !this.dataset.hoi || confirm(this.dataset.hoi);">
                             <input type="hidden" name="trangThai" value="@(ngung ? TrangThaiMau.DangBan : TrangThaiMau.NgungBan)" />
                             <button type="submit" class="am-nut-nho">@(ngung ? "Mở bán lại" : "Ngừng bán")</button>
                         </form>
@@ -81,7 +98,9 @@
     </table>
 </div>
 
-<h2 class="am-khoi-tieude" id="hang">Hãng sản xuất</h2>
+}
+else
+{
 <div class="am-hai-cot">
     <div class="am-bang-boc">
         <table class="am-bang">
@@ -97,7 +116,7 @@
                         <td>@h.QuocGia</td>
                         <td>@h.SoMau</td>
                         <td class="thao-tac">
-                            <a class="am-nut-nho" asp-action="Index" asp-route-suaHang="@h.MaHang" asp-fragment="hang">Sửa</a>
+                            <a class="am-nut-nho" asp-action="Index" asp-route-suaHang="@h.MaHang">Sửa</a>
                             <form method="post" asp-action="XoaHang" class="am-nho"
                                   data-hoi="Xóa hãng @h.TenHang?" onsubmit="return confirm(this.dataset.hoi);">
                                 <input type="hidden" name="maHang" value="@h.MaHang" />
@@ -128,7 +147,8 @@
         <button type="submit" class="am-nut day">@(hs == null ? "Thêm hãng" : "Lưu hãng")</button>
         @if (hs != null)
         {
-            <a class="am-nut phu day" asp-action="Index" asp-fragment="hang">Hủy sửa</a>
+            <a class="am-nut phu day" asp-action="Index" asp-route-tab="hang">Hủy sửa</a>
         }
     </form>
 </div>
+}

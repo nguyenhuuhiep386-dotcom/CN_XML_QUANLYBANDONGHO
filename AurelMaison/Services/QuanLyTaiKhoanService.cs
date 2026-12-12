@@ -1,4 +1,6 @@
 using AurelMaison.Models;
+using System.Globalization;
+using System.Text;
 using Microsoft.AspNetCore.Identity;
 using System.Xml.Linq;
 
@@ -16,6 +18,11 @@ public class DongTaiKhoan
 
     /// <summary>MaKH hoặc MaNV ứng với vai trò hiện tại; null nếu chưa có hồ sơ.</summary>
     public string? MaHoSo { get; set; }
+
+    public string? SoDienThoai { get; set; }
+
+    /// <summary>Chức vụ, chỉ tài khoản có hồ sơ nhân viên mới có.</summary>
+    public string? ChucVu { get; set; }
 }
 
 /// <summary>Admin tạo tài khoản nhân viên, đổi vai trò, khóa/mở khóa.</summary>
@@ -44,7 +51,9 @@ public class QuanLyTaiKhoanService
                     VaiTro = tk.VaiTro,
                     TrangThai = tk.TrangThai,
                     NgayTao = tk.NgayTao,
-                    MaHoSo = (string?)hoSo?.Element(tk.VaiTro == VaiTro.KhachHang ? "MaKH" : "MaNV")
+                    MaHoSo = (string?)hoSo?.Element(tk.VaiTro == VaiTro.KhachHang ? "MaKH" : "MaNV"),
+                    SoDienThoai = (string?)(hoSo ?? hsKH ?? hsNV)?.Element("SoDienThoai"),
+                    ChucVu = tk.VaiTro == VaiTro.KhachHang ? null : (string?)hsNV?.Element("ChucVu")
                 };
             })
             .OrderBy(d => d.MaTK)
@@ -177,6 +186,64 @@ public class QuanLyTaiKhoanService
             return GhiHaiFile(docTK, docTKCu, bangHoSo, docHoSo, maTK);
         });
     }
+
+    /// <summary>Lọc theo họ tên, email, mã hoặc số điện thoại; gõ không dấu vẫn khớp.</summary>
+    public static bool Khop(DongTaiKhoan d, string? tuKhoa)
+    {
+        if (string.IsNullOrWhiteSpace(tuKhoa)) return true;
+        var can = BoDau(tuKhoa.Trim());
+        return new[] { d.HoTen, d.Email, d.MaTK, d.SoDienThoai }.Any(s => s != null && BoDau(s).Contains(can));
+    }
+
+    /// <summary>Admin đặt mật khẩu tạm cho người khác; mật khẩu của chính mình đổi ở trang tài khoản.</summary>
+    public KetQua DatLaiMatKhau(string maTK, string matKhauTam, string? maTKDangDung)
+    {
+        if (maTK == maTKDangDung)
+        {
+            return ThatBai("Mật khẩu của bạn phải đổi ở khung \"Đổi mật khẩu của bạn\" (cần mật khẩu cũ).");
+        }
+        var loi = AuthService.KiemTraMatKhau(matKhauTam);
+        if (loi != null)
+        {
+            return ThatBai(loi);
+        }
+        var hash = _hasher.HashPassword(new TaiKhoan(), matKhauTam);
+        return XmlHelper.Sua("TaiKhoan", "MaTK", maTK, dong => dong.SetElementValue("MatKhauHash", hash));
+    }
+
+    public KetQua SuaHoSoNhanVien(string maTK, string hoTen, string? soDienThoai, string? chucVu)
+    {
+        hoTen = (hoTen ?? string.Empty).Trim();
+        soDienThoai = string.IsNullOrWhiteSpace(soDienThoai) ? null : soDienThoai.Trim();
+        chucVu = (chucVu ?? string.Empty).Trim();
+        if (hoTen.Length is 0 or > 100) return ThatBai("Họ tên không được trống và tối đa 100 ký tự.");
+        if (soDienThoai != null && !System.Text.RegularExpressions.Regex.IsMatch(soDienThoai, @"^\d{9,15}$"))
+        {
+            return ThatBai("Số điện thoại gồm 9–15 chữ số.");
+        }
+        if (chucVu.Length is 0 or > 50) return ThatBai("Chức vụ không được trống và tối đa 50 ký tự.");
+
+        return XmlHelper.ChayTrongKhoa(() =>
+        {
+            var hoSo = XmlHelper.Load("NhanVien").Root!.Elements("NhanVien")
+                .FirstOrDefault(e => (string?)e.Element("MaTK") == maTK);
+            var maNV = (string?)hoSo?.Element("MaNV");
+            if (maNV == null)
+            {
+                return ThatBai("Tài khoản này chưa có hồ sơ nhân viên.");
+            }
+            return XmlHelper.Sua("NhanVien", "MaNV", maNV, dong =>
+            {
+                dong.SetElementValue("HoTen", hoTen);
+                dong.SetElementValue("SoDienThoai", soDienThoai);
+                dong.SetElementValue("ChucVu", chucVu);
+            });
+        });
+    }
+
+    private static string BoDau(string s) => new string(s.Normalize(NormalizationForm.FormD)
+        .Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+        .ToArray()).ToLowerInvariant().Replace('đ', 'd');
 
     private static KetQua GhiHaiFile(XDocument docTK, XDocument docTKCu, string bangHoSo, XDocument docHoSo, string maTK)
     {

@@ -8,9 +8,10 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Danh mục đồng hồ | Aurel Maison</title>
+        <link rel="stylesheet" href="/css/fonts.css" />
         <style>
-          body{font:16px system-ui,sans-serif;margin:32px;color:#1c3028;background:#fbfaf5}
-          main{max-width:1100px;margin:auto}table{width:100%;border-collapse:collapse}
+          body{font:16px var(--font-sans);margin:32px;color:#1c3028;background:#fbfaf5}
+          main{max-width:1100px;margin:auto}table{width:100%;border-collapse:collapse}h1{font-family:var(--font-serif);font-weight:500}
           td,th{padding:12px;border-bottom:1px solid #dce2db;text-align:left}
           th{background:#203a31;color:white}td:last-child{text-align:right}a{color:#275342}
         </style>

@@ -1,3 +1,4 @@
+using AurelMaison.Areas.Admin.Models;
 using AurelMaison.Models;
 using AurelMaison.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -13,7 +14,12 @@ public class BaoCaoController(BaoCaoService baoCao) : Controller
     public IActionResult Index(DateTime? tuNgay, DateTime? denNgay)
     {
         var (tu, den) = KhoangNgay(tuNgay, denNgay);
-        return View(baoCao.LapBaoCao(tu, den));
+        return View(new BaoCaoVM
+        {
+            BaoCao = baoCao.LapBaoCao(tu, den),
+            Cot = baoCao.DoanhThuTheoKy(tu, den),
+            NgayDauTien = baoCao.NgayHoanTatDauTien()
+        });
     }
 
     /// <summary>Dựng XDocument tổng hợp → XSLT → trang HTML có nút In.</summary>
@@ -22,6 +28,14 @@ public class BaoCaoController(BaoCaoService baoCao) : Controller
         var (tu, den) = KhoangNgay(tuNgay, denNgay);
         var xml = BaoCaoService.TaoXml(baoCao.LapBaoCao(tu, den));
         return Content(XmlHelper.XuatHtml(xml, "BaoCaoDoanhThu"), "text/html; charset=utf-8");
+    }
+
+    public IActionResult Csv(DateTime? tuNgay, DateTime? denNgay)
+    {
+        var (tu, den) = KhoangNgay(tuNgay, denNgay);
+        // BOM để Excel nhận đúng tiếng Việt.
+        var noiDung = System.Text.Encoding.UTF8.GetPreamble().Concat(System.Text.Encoding.UTF8.GetBytes(baoCao.XuatCsv(tu, den))).ToArray();
+        return File(noiDung, "text/csv; charset=utf-8", $"doanh-thu_{tu:yyyy-MM-dd}_{den:yyyy-MM-dd}.csv");
     }
 
     /// <summary>Mặc định: từ đầu tháng hiện tại đến cuối tháng. Ngày đảo ngược thì đổi chỗ.</summary>

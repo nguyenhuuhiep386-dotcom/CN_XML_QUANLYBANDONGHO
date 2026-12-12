@@ -13,8 +13,19 @@ public class KhoController(KhoService kho, DanhMucService danhMuc) : Controller
 {
     private const int SoDongMacDinh = 3;
 
-    public IActionResult Index(string? maMau, string? trangThai) =>
-        View(TaoVM(maMau, trangThai, new NhapKhoForm { MaMau = maMau }));
+    public IActionResult Index(string? maMau, string? trangThai, string? tuKhoa, string? tab) =>
+        View(TaoVM(maMau, trangThai, new NhapKhoForm { MaMau = maMau }, tuKhoa, tab == "phieu"));
+
+    /// <summary>Đặt hoặc bỏ "Không bán" cho một chiếc, rồi quay lại đúng bộ lọc đang xem.</summary>
+    [HttpPost]
+    public IActionResult DoiBan(string serial, bool ban, string? maMau, string? trangThai, string? tuKhoa)
+    {
+        var kq = ban ? kho.BanLaiChiec(serial) : kho.NgungBanChiec(serial);
+        TempData[kq.ThanhCong ? "ThongBao" : "Loi"] = kq.ThanhCong
+            ? $"Serial {serial}: {(ban ? "đã mở bán lại" : "đã chuyển sang không bán")}."
+            : kq.ThongBao;
+        return RedirectToAction(nameof(Index), new { maMau, trangThai, tuKhoa });
+    }
 
     [HttpPost]
     public IActionResult NhapKho(NhapKhoForm form)
@@ -25,10 +36,10 @@ public class KhoController(KhoService kho, DanhMucService danhMuc) : Controller
             ViewData["Loi"] = kq.ThongBao;
             return View("Index", TaoVM(form.MaMau, null, form));
         }
-        return RedirectToAction(nameof(DaNhap), new { id = kq.Ma });
+        return RedirectToAction(nameof(DaNhap), new { id = kq.Ma, moi = true });
     }
 
-    public IActionResult DaNhap(string id)
+    public IActionResult DaNhap(string id, bool moi = false)
     {
         var phieu = kho.LayPhieuNhap(id);
         if (phieu == null)
@@ -41,6 +52,8 @@ public class KhoController(KhoService kho, DanhMucService danhMuc) : Controller
         return View(new DaNhapVM
         {
             Phieu = phieu,
+            NguoiLap = kho.LayTenNhanVien(phieu.MaNV),
+            VuaNhap = moi,
             Chiec = chiec,
             MaMau = maMau,
             TenMau = chiec.FirstOrDefault()?.TenMau ?? string.Empty,
@@ -48,7 +61,7 @@ public class KhoController(KhoService kho, DanhMucService danhMuc) : Controller
         });
     }
 
-    private KhoIndexVM TaoVM(string? maMau, string? trangThai, NhapKhoForm form)
+    private KhoIndexVM TaoVM(string? maMau, string? trangThai, NhapKhoForm form, string? tuKhoa = null, bool tabPhieu = false)
     {
         while (form.Dong.Count < SoDongMacDinh)
         {
@@ -56,7 +69,12 @@ public class KhoController(KhoService kho, DanhMucService danhMuc) : Controller
         }
         return new KhoIndexVM
         {
-            DanhSach = kho.LayDanhSachChiec(maMau, trangThai),
+            DanhSach = kho.LayDanhSachChiec(maMau, trangThai)
+                .Where(c => string.IsNullOrWhiteSpace(tuKhoa) || c.Serial.Contains(tuKhoa.Trim(), StringComparison.OrdinalIgnoreCase))
+                .ToList(),
+            TuKhoa = tuKhoa,
+            Phieu = kho.LayDanhSachPhieu(),
+            TabPhieu = tabPhieu,
             Mau = danhMuc.LayDanhSachQuanTri(),
             MaMau = maMau,
             TrangThai = trangThai,

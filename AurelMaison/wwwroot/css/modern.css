@@ -1,0 +1,372 @@
+/* Giao diện sáng, bo góc và hiệu ứng cho trang khách.
+   Header, ảnh đầu trang và chân trang giữ xanh đậm; phần nội dung chuyển sang nền kem.
+   Muốn quay lại giao diện tối: xoá dòng <link> modern.css trong _CustomerLayout.cshtml. */
+
+body.customer:not(.action-login) {
+    --am-xanh: #123a2d;
+    --am-xanh-dam: #0b261d;
+    --am-vang-sang: #d9bd8b;
+    --am-bong: 0 1px 2px rgba(23, 37, 31, .05), 0 12px 32px -14px rgba(23, 37, 31, .18);
+    --am-bong-noi: 0 2px 4px rgba(23, 37, 31, .06), 0 28px 48px -20px rgba(23, 37, 31, .32);
+    --am-muot: cubic-bezier(.16, 1, .3, 1);
+    background: #f5f1e8;
+}
+body.customer:not(.action-login) .main {
+    --ink: #17251f;
+    --green: #ffffff;
+    --deep: #f5f1e8;
+    --paper: #f5f1e8;
+    --white: #ffffff;
+    --line: #e6dfd0;
+    --muted: #5c6861;
+    --gold: #85652f;
+    --mint: #edf2ec;
+    color: var(--ink);
+}
+
+/* ===== Header kính mờ ===== */
+body.customer .top {
+    background: rgba(11, 38, 29, .9);
+    border-bottom: 1px solid rgba(217, 189, 139, .16);
+    box-shadow: 0 10px 30px -18px rgba(0, 0, 0, .55);
+    backdrop-filter: blur(14px) saturate(1.3);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+}
+body.customer .foot { background: #0b261d; }
+body.customer:not(.action-login) .foot { margin-top: 0; border-radius: 28px 28px 0 0; }
+
+/* ===== Chữ và tiêu đề trên nền sáng ===== */
+body.customer:not(.action-login) .main :is(h1, h2, h3, .page-heading h1, .section-heading h2, .panel h2, .summary h2, .filters h2, .result h1, .cartline h2, .auth-form h1, .auth-form h2) { color: var(--ink); }
+body.customer:not(.action-login) .main label,
+body.customer:not(.action-login) .main .filters label { color: #3b4a42; }
+body.customer:not(.action-login) .main :is(.text-link, .hero-link) { color: var(--ink); }
+body.customer:not(.action-login) .main .breadcrumb a { color: var(--gold); }
+body.customer:not(.action-login) .main :is(dd, .result dd) { color: var(--ink); }
+body.customer:not(.action-login) .main .detail-info .price { color: var(--am-xanh); }
+
+/* ===== Nút bấm dạng viên thuốc ===== */
+body.customer:not(.action-login) .main :is(.button, button):not(.quiet):not(.outline):not(.dossier-close) {
+    border-radius: 999px;
+    border-color: transparent;
+    background: var(--am-xanh);
+    color: #f7f2e7;
+    box-shadow: 0 10px 22px -12px rgba(18, 58, 45, .7);
+    transition: transform .3s var(--am-muot), box-shadow .3s ease, background-color .3s ease;
+}
+body.customer:not(.action-login) .main :is(.button, button):not(.quiet):not(.outline):not(.dossier-close):hover {
+    background: #1b5240;
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 16px 28px -12px rgba(18, 58, 45, .65);
+}
+body.customer:not(.action-login) .main :is(.button.outline, .outline) {
+    border-radius: 999px;
+    border-color: rgba(18, 58, 45, .35);
+    color: var(--am-xanh);
+    background: transparent;
+}
+body.customer:not(.action-login) .main :is(.button.outline, .outline):hover { background: var(--am-xanh); border-color: var(--am-xanh); color: #f7f2e7; }
+
+/* ===== Ô nhập ===== */
+body.customer:not(.action-login) .main :is(input, textarea, select):not([type="range"], [type="checkbox"], [type="radio"]) {
+    border: 1px solid #d9d2c2;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    transition: border-color .25s ease, box-shadow .25s ease;
+}
+body.customer:not(.action-login) .main :is(input, textarea, select):focus { border-color: var(--am-xanh); box-shadow: 0 0 0 4px rgba(18, 58, 45, .12); background: #fff; }
+
+/* ===== Trang chủ: ảnh đầu trang ===== */
+body.customer .hero { border-radius: 0 0 32px 32px; overflow: hidden; }
+body.customer .hero .button.gold {
+    border-radius: 999px;
+    border-color: transparent;
+    background: linear-gradient(120deg, #ecd6aa, #c5a069);
+    color: #14241d;
+    box-shadow: 0 14px 30px -14px rgba(217, 189, 139, .7);
+    transition: transform .3s cubic-bezier(.16, 1, .3, 1), box-shadow .3s ease;
+}
+body.customer .hero .button.gold:hover { transform: translateY(-2px); color: #14241d; box-shadow: 0 20px 36px -14px rgba(217, 189, 139, .8); }
+body.customer .hero .hero-link { color: #e9e5d9; }
+
+/* ===== Dải thương hiệu ===== */
+body.customer .main .brand-strip {
+    margin-top: 28px;
+    border: 0;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #0f3327, #0b261d);
+    box-shadow: var(--am-bong-noi);
+}
+body.customer .main .brand-strip .kicker { color: #d9bd8b; }
+body.customer .main .brands a { transition: transform .35s var(--am-muot), opacity .35s ease; }
+body.customer .main .brands a:hover { transform: translateY(-3px); }
+body.customer .main .brands a:hover img { opacity: 1; }
+
+/* ===== Khu sản phẩm nổi bật ===== */
+body.customer .main .featured-section::before { background: linear-gradient(180deg, #ece5d6, #f5f1e8); }
+body.customer .main .featured-section :is(.section-heading h2, .section-heading .text-link) { color: var(--ink); }
+body.customer .main .featured-section .section-heading .kicker { color: var(--gold); }
+
+/* ===== Thẻ sản phẩm ===== */
+body.customer:not(.action-login) .main .product-card {
+    overflow: hidden;
+    border: 1px solid #ebe4d5;
+    border-radius: 22px;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: var(--am-bong);
+    transition: transform .55s var(--am-muot), box-shadow .55s ease, border-color .35s ease;
+}
+body.customer:not(.action-login) .main .product-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--am-vang-sang);
+    box-shadow: var(--am-bong-noi);
+}
+body.customer:not(.action-login) .main .product-card .photo { margin: 10px 10px 0; border-radius: 15px; background: radial-gradient(circle at 50% 42%, #fbf8f2 0, #eee8dc 75%); }
+body.customer:not(.action-login) .main .product-card:hover .photo img { transform: scale(1.08) rotate(-1.5deg); }
+/* Vệt sáng lướt qua ảnh khi rê chuột */
+body.customer:not(.action-login) .main .product-card .photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%);
+    translate: -120% 0;
+}
+body.customer:not(.action-login) .main .product-card:hover .photo::after { translate: 120% 0; transition: translate .9s var(--am-muot); }
+body.customer:not(.action-login) .main .photo-cta {
+    border: 0;
+    border-radius: 999px;
+    padding: 11px 18px;
+    background: rgba(11, 38, 29, .9);
+    color: #f7f2e7;
+}
+body.customer:not(.action-login) .main .product-card .cardbody :is(h3 a) { color: var(--ink); }
+body.customer:not(.action-login) .main .product-card .cardbody .kicker { color: var(--gold); }
+body.customer:not(.action-login) .main .product-card .product-spec { color: var(--muted); }
+body.customer:not(.action-login) .main .product-card .product-price { border-top-color: #eee8da; }
+body.customer:not(.action-login) .main .product-card .product-price strong { color: var(--am-xanh); }
+body.customer:not(.action-login) .main .product-card .stock { padding: 4px 10px; border-radius: 999px; background: #e8f1e8; color: #2e6140; }
+body.customer:not(.action-login) .main .product-card .stock::before { background: currentColor; }
+body.customer:not(.action-login) .main .product-card .stock.soldout { background: #f5eae2; color: #935a34; }
+
+/* ===== Khối mời đặt lịch ===== */
+body.customer .main .showroom-banner {
+    position: relative;
+    overflow: hidden;
+    border: 0;
+    border-radius: 28px;
+    background: radial-gradient(circle at 88% 12%, rgba(217, 189, 139, .34), transparent 46%), linear-gradient(125deg, #14432f, #0b261d 70%);
+    box-shadow: var(--am-bong-noi);
+    --muted: #c3cec7;
+    --gold: #d9bd8b;
+}
+body.customer .main .showroom-banner h2 { color: #f7f2e7; }
+body.customer .main .showroom-banner .button {
+    background: linear-gradient(120deg, #ecd6aa, #c5a069);
+    color: #14241d;
+}
+body.customer .main .showroom-banner .button:hover { background: linear-gradient(120deg, #f5e3bd, #d3b07a); color: #14241d; }
+
+/* ===== Ba cam kết dịch vụ ===== */
+body.customer .main .showroom-banner + .service-strip { padding-top: 0; }
+body.customer .main .service-strip > div {
+    padding: 22px 24px;
+    border: 1px solid #ebe4d5;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: var(--am-bong);
+    transition: transform .4s var(--am-muot), box-shadow .4s ease;
+}
+body.customer .main .service-strip > div:hover { transform: translateY(-5px); box-shadow: var(--am-bong-noi); }
+body.customer .main .service-strip .icon { box-sizing: content-box; padding: 11px; border-radius: 14px; background: #edf2ec; color: var(--am-xanh); }
+body.customer .main .service-strip strong { color: var(--ink); }
+
+/* ===== Khối trắng ở các trang còn lại ===== */
+body.customer:not(.action-login) .main :is(.filters, .panel, .empty-state, .result, .info-panel, .tabs, .account-sidebar, .warranty-card, .cart-items, .summary, .table-wrap, .auth-layout),
+body.customer:not(.action-login) .main :is(.booking-layout, .account-layout) :is(.panel, .info-panel, .tabs) {
+    border: 1px solid #ebe4d5;
+    border-radius: 20px;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: var(--am-bong);
+}
+body.customer:not(.action-login) .main .auth-layout { overflow: hidden; }
+body.customer:not(.action-login) .main .auth-form { background: #fff; }
+body.customer:not(.action-login) .main .auth-art { background: #0b261d; color: #f7f2e7; }
+body.customer:not(.action-login) .main .booking-layout .info-panel :is(h2, dd) { color: var(--ink); }
+body.customer:not(.action-login) .main .booking-layout .info-panel :is(p:not(.kicker), dt) { color: var(--muted); }
+body.customer:not(.action-login) .main .booking-layout .info-panel .kicker { color: var(--gold); }
+body.customer:not(.action-login) .main .booking-layout .info-rule { border-color: var(--line); }
+body.customer:not(.action-login) .main .feature {
+    border: 1px solid #ebe4d5;
+    border-radius: 24px;
+    background: radial-gradient(circle at 50% 42%, #fbf8f2 0, #eee8dc 75%);
+    box-shadow: var(--am-bong);
+}
+body.customer:not(.action-login) .main .feature img { mix-blend-mode: multiply; filter: none; }
+body.customer:not(.action-login) .main :is(.cartline > img, .tray-line > img) { border-radius: 14px; background: #f3eee4; mix-blend-mode: normal; }
+body.customer:not(.action-login) .main table { color: var(--ink); }
+body.customer:not(.action-login) .main th { background: #f1ece0; color: #4d5a52; }
+body.customer:not(.action-login) .main td,
+body.customer:not(.action-login) .main th { border-color: #eee8da; }
+body.customer:not(.action-login) .main .pill { border-radius: 999px; border-color: transparent; background: var(--mint); color: #2e6140; }
+body.customer:not(.action-login) .main .pill.pending { background: #f8eed8; color: #855f14; }
+body.customer:not(.action-login) .main .pill.cancelled { background: #f5eae2; color: #935a34; }
+body.customer:not(.action-login) .main .tabs a { color: var(--muted); }
+body.customer:not(.action-login) .main .tabs a.active { color: var(--am-xanh); }
+body.customer:not(.action-login) .main .notice { border-radius: 14px; border-color: #bcd5c1; background: #e8f3e9; color: #22512f; }
+body.customer:not(.action-login) .main .notice.error { border-color: #e8c3b6; background: #fbebe6; color: #8a3520; }
+
+/* ===== Hộp hồ sơ kỹ thuật giữ nền tối, chỉ bo góc ===== */
+body.customer .main .technical-dossier {
+    --ink: #f4f1ea;
+    --line: rgba(142, 150, 145, .22);
+    --muted: #a9b1ac;
+    --gold: #c5a880;
+    border-radius: 26px;
+    background: #0f2a20;
+    color: #f4f1ea;
+}
+body.customer .main .technical-dossier :is(h2, h3, label, dd) { color: #f4f1ea; }
+body.customer .main .technical-dossier .button.outline { color: #e6d8bf; border-color: rgba(197, 168, 128, .45); }
+body.customer .main .technical-dossier .button:not(.outline) { background: var(--am-vang-sang); color: #14241d; }
+
+/* ===== Các vùng nền tối giữ màu sáng (đặt sau quy tắc chung để thắng) ===== */
+body.customer:not(.action-login) .main :is(.hero, .brand-strip, .showroom-banner) { --gold: #d9bd8b; --muted: #c3cec7; --ink: #f7f2e7; }
+body.customer:not(.action-login) .main .hero :is(h1, h2, h3) { color: #f4f1ea; }
+body.customer:not(.action-login) .main .hero h1 em { color: #d9bd8b; }
+body.customer:not(.action-login) .main .hero .hero-link { color: #e9e5d9; }
+body.customer:not(.action-login) .main .showroom-banner h2 { color: #f7f2e7; }
+body.customer:not(.action-login) .main .hero .button.gold:not(.quiet):not(.outline),
+body.customer:not(.action-login) .main .showroom-banner .button:not(.quiet):not(.outline) {
+    background: linear-gradient(120deg, #ecd6aa, #c5a069);
+    color: #14241d;
+}
+body.customer:not(.action-login) .main .technical-dossier button:not(.outline):not(.quiet):not(.dossier-close),
+body.customer:not(.action-login) .main .technical-dossier .button:not(.outline):not(.quiet):not(.dossier-close) { background: var(--am-vang-sang); color: #14241d; }
+body.customer:not(.action-login) .main .technical-dossier :is(h2, h3, label, dd) { color: #f4f1ea; }
+body.customer:not(.action-login) .main .detail-info .stock { color: #2e6140; }
+body.customer:not(.action-login) .main .detail-info .stock.soldout { color: #935a34; }
+
+/* Nhịp khoảng cách giữa các khối trang chủ */
+body.customer .main .showroom-banner { margin-block: 56px 0; }
+body.customer .main .showroom-banner + .service-strip { margin-top: 20px; }
+
+body.customer:not(.action-login) .main .warranty-search { border: 0; background: transparent; }
+body.customer:not(.action-login) .main .warranty-search label { flex: 1 1 auto; min-width: 0; }
+body.customer:not(.action-login) .main .warranty-search button { flex: 0 0 auto; width: auto; padding-inline: 26px; }
+body.customer:not(.action-login) .main .auth-art :is(h1, h2) { color: #f7f2e7; }
+
+body.customer:not(.action-login) .main .auth-switch a { color: var(--am-xanh); font-weight: 600; }
+
+body.customer:not(.action-login) .main .steps .current { color: var(--am-xanh); }
+body.customer .main .technical-dossier .dossier-topline .kicker { color: #d9bd8b; }
+body.customer .main .technical-dossier .dossier-detail-link { color: #c3cec7; }
+body.customer .main .technical-dossier .dossier-close { border-radius: 999px; }
+body.customer .main .technical-dossier .dossier-caliber-frame { border-radius: 18px; overflow: hidden; }
+
+/* ===== Logo thương hiệu chia đều ===== */
+body.customer .main .brands { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: center; justify-items: center; gap: 22px 18px; padding-inline: 24px; }
+body.customer .main .brands a { display: flex; align-items: center; justify-content: center; width: 100%; min-width: 0; }
+body.customer .main .brands img { width: 100%; max-width: 170px; height: 40px; object-fit: contain; }
+@media (max-width: 850px) { body.customer .main .brands { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 480px) { body.customer .main .brands { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 12px; } }
+
+/* Trang chủ: bớt khoảng trống giữa sản phẩm và khối đặt lịch */
+body.customer .main .featured-section { margin-bottom: 0; padding-bottom: 48px; }
+body.customer:not(.action-login) .main .showroom-banner { margin-top: 32px; }
+body.customer:not(.action-login) .main .empty-state h2 { font-size: 28px; }
+
+/* Bộ lọc đứng yên khi cuộn danh sách */
+@media (min-width: 851px) {
+    body.customer .main .collection-layout > .filters { position: sticky; top: 104px; max-height: calc(100vh - 124px); overflow-y: auto; }
+}
+
+/* Điện thoại: thẻ lẻ cuối cùng nằm ngang cho đầy hàng */
+@media (max-width: 620px) {
+    body.customer .main .product-grid > .product-card:last-child:nth-child(odd) { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+    body.customer .main .product-grid > .product-card:last-child:nth-child(odd) .photo { margin-bottom: 6px; }
+}
+
+/* ===== Hiệu ứng xuất hiện ===== */
+@media (prefers-reduced-motion: no-preference) {
+    body.customer .hero-copy > * { animation: am-hien .8s cubic-bezier(.16, 1, .3, 1) both; }
+    body.customer .hero-copy > :nth-child(2) { animation-delay: .1s; }
+    body.customer .hero-copy > :nth-child(3) { animation-delay: .2s; }
+    body.customer .hero-copy > :nth-child(n+4) { animation-delay: .3s; }
+
+    @supports (animation-timeline: view()) {
+        body.customer:not(.action-login) .main :is(.product-card, .brand-strip, .showroom-banner, .service-strip) {
+            animation: am-hien linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 45%;
+        }
+    }
+}
+/* Dùng translate thay cho transform để không đè hiệu ứng rê chuột */
+@keyframes am-hien { from { opacity: 0; translate: 0 26px; } to { opacity: 1; translate: 0 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+    body.customer .main :is(.product-card, .service-strip > div, .button, button, .photo img) { transition-duration: .01ms !important; }
+}
+
+@media (max-width: 620px) {
+    body.customer:not(.action-login) .main .warranty-search button { width: 100%; }
+    /* Khách chưa đăng nhập không có nút đăng xuất nên đủ chỗ cho cả chữ "Đăng nhập" */
+    body.customer .header-actions:not(:has(.header-logout)) .account-link span { max-width: none; }
+    body.customer .hero { border-radius: 0 0 22px 22px; }
+    body.customer .main .brand-strip { margin-top: 16px; border-radius: 18px; }
+    body.customer:not(.action-login) .main .product-card { border-radius: 16px; }
+    body.customer:not(.action-login) .main .product-card .photo { margin: 6px 6px 0; border-radius: 11px; }
+    body.customer:not(.action-login) .main .product-card .stock { padding: 3px 8px; }
+    body.customer .main .showroom-banner { border-radius: 20px; }
+    body.customer .main .showroom-banner { margin-block: 36px 0; }
+    body.customer:not(.action-login) .foot { border-radius: 20px 20px 0 0; }
+}
+
+/* ===== Trang đăng nhập: khung xanh bo góc trên nền kem, vẫn giữ thao tác kéo dây ===== */
+body.customer.action-login { background: #f5f1e8; }
+body.customer.action-login .foot { margin-top: 0; border-radius: 28px 28px 0 0; }
+body.customer.action-login .main .login-stage,
+body.customer.action-login .main .login-stage.is-ready:not(.is-open) {
+    margin-block: 32px 48px;
+    border-radius: 32px;
+    background: radial-gradient(circle at 86% 8%, rgba(217, 189, 139, .26), transparent 42%), linear-gradient(135deg, #16473a, #0b261d 68%);
+    box-shadow: 0 2px 4px rgba(23, 37, 31, .08), 0 36px 60px -28px rgba(23, 37, 31, .45);
+}
+body.customer.action-login .main .login-stage .auth-form.login-glass-card {
+    border: 1px solid rgba(217, 189, 139, .28);
+    border-radius: 24px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .04));
+    box-shadow: 0 28px 56px -24px rgba(0, 0, 0, .65);
+}
+body.customer.action-login .main .login-stage .aurel-input {
+    border: 1px solid rgba(217, 189, 139, .3);
+    border-radius: 12px;
+    background: rgba(5, 20, 15, .6);
+    transition: border-color .25s ease, box-shadow .25s ease;
+}
+body.customer.action-login .main .login-stage .aurel-input:focus { border-color: #d9bd8b; outline: none; box-shadow: 0 0 0 4px rgba(217, 189, 139, .2); }
+body.customer.action-login .main .login-stage .auth-form form button {
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(120deg, #ecd6aa, #c5a069);
+    color: #14241d;
+    box-shadow: 0 14px 30px -14px rgba(217, 189, 139, .7);
+    transition: transform .3s cubic-bezier(.16, 1, .3, 1), box-shadow .3s ease;
+}
+body.customer.action-login .main .login-stage .auth-form form button:hover { transform: translateY(-2px); box-shadow: 0 20px 36px -14px rgba(217, 189, 139, .8); }
+@media (max-width: 760px) {
+    body.customer.action-login .main .login-stage,
+    body.customer.action-login .main .login-stage.is-ready:not(.is-open) { margin-block: 16px 32px; border-radius: 22px; }
+    body.customer.action-login .foot { border-radius: 20px 20px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    body.customer.action-login .main .login-stage .auth-form form button { transition: none; }
+}
+/* Điện thoại: khung đăng nhập đang ẩn thì không chiếm chỗ */
+@media (max-width: 760px) {
+    body.customer.action-login .main .login-stage.is-ready:not(.is-open) .auth-form.login-glass-card { max-height: 0; overflow: hidden; padding-block: 0; border-width: 0; margin: 0; }
+}

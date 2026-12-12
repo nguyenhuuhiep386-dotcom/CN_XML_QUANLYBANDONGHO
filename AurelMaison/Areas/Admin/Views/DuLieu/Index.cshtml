@@ -1,23 +1,47 @@
 @model DuLieuVM
 @{
     ViewData["Title"] = "Dữ liệu XML";
+    (string Ma, string Ten)[] cacTab = [("kiemtra", "Kiểm tra"), ("sql", "Đồng bộ SQL"), ("saoluu", "Sao lưu")];
 }
 
 <p class="am-duongdan">AUREL / Dữ liệu XML</p>
 <h1 class="am-tieude">Dữ liệu XML</h1>
-<p class="am-mota">XML là dữ liệu đang chạy. SQL Server dùng để khởi tạo và đồng bộ. Mọi thao tác ghi đều tự sao lưu trước.</p>
+<p class="am-mota">XML là dữ liệu đang chạy, SQL Server dùng để khởi tạo và đồng bộ.</p>
 
-<div class="am-hang-nut">
-    <form method="post" asp-action="KiemTra" class="am-nho"><button type="submit" class="am-nut rong-270">Kiểm tra toàn bộ</button></form>
-    <form method="post" asp-action="XmlVaoSql" class="am-nho"
-          data-hoi="Xóa toàn bộ 12 bảng trong SQL và nạp lại từ XML?" onsubmit="return confirm(this.dataset.hoi);">
-        <button type="submit" class="am-nut rong-270">XML → SQL</button>
+<nav class="am-tab" aria-label="Chọn nhóm thao tác">
+    @foreach (var (ma, ten) in cacTab)
+    {
+        <a asp-action="Index" asp-route-tab="@ma" aria-current="@(Model.Tab == ma ? "page" : null)">@ten</a>
+    }
+</nav>
+
+@if (Model.Tab == "kiemtra")
+{
+<div class="am-hai-cot deu">
+    <form method="post" asp-action="KiemTra" class="am-khoi">
+        <h2 class="am-khoi-tieude">Kiểm tra toàn bộ</h2>
+        <p class="am-khoi-phu">Kiểm tra mọi file XML theo lược đồ XSD, khóa trùng và tham chiếu. Chỉ đọc.</p>
+        <button type="submit" class="am-nut day">Kiểm tra toàn bộ</button>
     </form>
-    <form method="post" asp-action="SqlRaXml" class="am-nho">
-        <input type="hidden" name="khoiTao" value="false" />
-        <button type="submit" class="am-nut phu rong-270">SQL → XML (kiểm tra)</button>
+
+    <form method="post" asp-action="KiemTraFile" enctype="multipart/form-data" class="am-khoi">
+        <h2 class="am-khoi-tieude">Thử XSD một file</h2>
+        <p class="am-khoi-phu">Tải lên một file XML để kiểm tra lược đồ và khóa chính. Không ghi gì vào dữ liệu.</p>
+        <div class="am-truong">
+            <label for="tenBang">Bảng</label>
+            <select class="am-o" id="tenBang" name="tenBang">
+                @foreach (var b in DongBoService.DanhSachBang)
+                {
+                    <option value="@b" selected="@(b == Model.TenBangThu)">@b</option>
+                }
+            </select>
+        </div>
+        <div class="am-truong">
+            <label for="file">File XML</label>
+            <input class="am-o" type="file" id="file" name="file" accept=".xml" required />
+        </div>
+        <button type="submit" class="am-nut phu day">Kiểm tra file</button>
     </form>
-    <form method="post" asp-action="SaoLuu" class="am-nho"><button type="submit" class="am-nut phu rong-270">Sao lưu ngay</button></form>
 </div>
 
 @* ===== Kết quả kiểm tra toàn bộ ===== *@
@@ -51,6 +75,23 @@
         }
     </section>
 }
+}
+else if (Model.Tab == "sql")
+{
+<div class="am-hai-cot deu">
+    <form method="post" asp-action="SqlRaXml" class="am-khoi">
+        <h2 class="am-khoi-tieude">Đối chiếu với SQL</h2>
+        <p class="am-khoi-phu">Xuất dữ liệu SQL ra thư mục KiemTra rồi so với XML đang chạy. Không ghi đè gì.</p>
+        <input type="hidden" name="khoiTao" value="false" />
+        <button type="submit" class="am-nut day">SQL → XML (kiểm tra)</button>
+    </form>
+
+    <form method="post" asp-action="DoanhThu" class="am-khoi">
+        <h2 class="am-khoi-tieude">So doanh thu</h2>
+        <p class="am-khoi-phu">So số trên trang Báo cáo với view vw_DoanhThuHoanTat trong SQL. Chỉ đọc.</p>
+        <button type="submit" class="am-nut phu day">So doanh thu với view SQL</button>
+    </form>
+</div>
 
 @* ===== Kết quả XML → SQL ===== *@
 @if (Model.DongBo is { } db)
@@ -138,34 +179,55 @@
     </section>
 }
 
-<div class="am-hai-cot" style="grid-template-columns: 1fr 1fr">
-    <form method="post" asp-action="KiemTraFile" enctype="multipart/form-data" class="am-khoi">
-        <h2 class="am-khoi-tieude">Thử XSD một file</h2>
-        <p class="am-khoi-phu">Tải lên một file XML để kiểm tra lược đồ và khóa chính. Không ghi gì vào dữ liệu.</p>
-        <div class="am-truong">
-            <label for="tenBang">Bảng</label>
-            <select class="am-o" id="tenBang" name="tenBang">
-                @foreach (var b in DongBoService.DanhSachBang)
-                {
-                    <option value="@b" selected="@(b == Model.TenBangThu)">@b</option>
-                }
-            </select>
-        </div>
-        <div class="am-truong">
-            <label for="file">File XML</label>
-            <input class="am-o" type="file" id="file" name="file" accept=".xml" required />
-        </div>
-        <button type="submit" class="am-nut day">Kiểm tra file</button>
+<h2 class="am-khoi-tieude">Bản xuất từ SQL</h2>
+<div class="am-bang-boc">
+    <table class="am-bang">
+        <thead><tr><th>Thư mục</th><th>Thời điểm</th><th>Số file</th><th class="thao-tac"><span class="visually-hidden">Đối chiếu</span></th></tr></thead>
+        <tbody>
+            @foreach (var b in Model.BanXuat.Take(10))
+            {
+                <tr>
+                    <td>KiemTra/@b.Ten</td>
+                    <td>@HienThi.NgayGio(b.ThoiGian)</td>
+                    <td>@b.SoFile</td>
+                    <td class="thao-tac"><a class="am-nut-nho @(b.Ten == Model.TenBanXuat ? "dam" : null)" asp-action="Index" asp-route-doiChieu="@b.Ten">Đối chiếu</a></td>
+                </tr>
+            }
+            @if (Model.BanXuat.Count == 0)
+            {
+                <tr><td colspan="4" class="trong">Chưa xuất lần nào. Bấm "SQL → XML (kiểm tra)" ở trên.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<h2 class="am-khoi-tieude">Thao tác ghi đè dữ liệu</h2>
+<div class="am-hai-cot deu">
+    <form method="post" asp-action="XmlVaoSql" class="am-khoi am-nguy-hiem"
+          data-hoi="Xóa toàn bộ 12 bảng trong SQL và nạp lại từ XML?" onsubmit="return confirm(this.dataset.hoi);">
+        <h3 class="am-khoi-tieude">XML → SQL</h3>
+        <p class="am-khoi-phu"><strong>Ghi đè SQL:</strong> xóa 12 bảng rồi nạp lại từ XML.</p>
+        <button type="submit" class="am-nut do day">Ghi XML vào SQL</button>
     </form>
 
-    <form method="post" asp-action="SqlRaXml" class="am-khoi">
-        <h2 class="am-khoi-tieude">Khởi tạo XML từ SQL</h2>
-        <p class="am-khoi-phu">Xuất 12 bảng SQL, kiểm tra, sao lưu XML hiện tại rồi ghi đè App_Data/Xml. Dùng cho bước 0 của buổi demo.</p>
+    <form method="post" asp-action="SqlRaXml" class="am-khoi am-nguy-hiem">
+        <h3 class="am-khoi-tieude">Khởi tạo XML từ SQL</h3>
+        <p class="am-khoi-phu"><strong>Ghi đè XML đang chạy</strong> (App_Data/Xml). XML hiện tại được sao lưu trước. Dùng cho bước 0 của buổi demo.</p>
         <input type="hidden" name="khoiTao" value="true" />
         <label class="am-check"><input type="checkbox" name="xacNhan" value="true" /> Tôi hiểu toàn bộ XML đang chạy sẽ bị thay bằng dữ liệu SQL.</label>
-        <button type="submit" class="am-nut day">Khởi tạo từ SQL</button>
+        <button type="submit" class="am-nut do day">Khởi tạo từ SQL</button>
     </form>
 </div>
+}
+else
+{
+<form method="post" asp-action="SaoLuu" class="am-khoi">
+    <h2 class="am-khoi-tieude">Sao lưu</h2>
+    <p class="am-khoi-phu">Chép toàn bộ XML đang chạy vào một thư mục trong Backup.</p>
+    <div class="am-hang-nut"><button type="submit" class="am-nut">Sao lưu ngay</button></div>
+</form>
+
+<div class="am-thongbao canh">Phục hồi sẽ <strong>thay XML đang chạy</strong> bằng bản đã chọn. Dữ liệu hiện tại được sao lưu trước khi thay.</div>
 
 <h2 class="am-khoi-tieude">Bản sao lưu</h2>
 <div class="am-bang-boc">
@@ -194,29 +256,4 @@
         </tbody>
     </table>
 </div>
-
-<h2 class="am-khoi-tieude">Bản xuất từ SQL</h2>
-<div class="am-bang-boc">
-    <table class="am-bang">
-        <thead><tr><th>Thư mục</th><th>Thời điểm</th><th>Số file</th><th class="thao-tac"><span class="visually-hidden">Đối chiếu</span></th></tr></thead>
-        <tbody>
-            @foreach (var b in Model.BanXuat.Take(10))
-            {
-                <tr>
-                    <td>KiemTra/@b.Ten</td>
-                    <td>@HienThi.NgayGio(b.ThoiGian)</td>
-                    <td>@b.SoFile</td>
-                    <td class="thao-tac"><a class="am-nut-nho @(b.Ten == Model.TenBanXuat ? "dam" : null)" asp-action="Index" asp-route-doiChieu="@b.Ten">Đối chiếu</a></td>
-                </tr>
-            }
-            @if (Model.BanXuat.Count == 0)
-            {
-                <tr><td colspan="4" class="trong">Chưa xuất lần nào. Bấm "SQL → XML (kiểm tra)".</td></tr>
-            }
-        </tbody>
-    </table>
-</div>
-
-<form method="post" asp-action="DoanhThu">
-    <button type="submit" class="am-nut phu rong-400">So doanh thu với view SQL</button>
-</form>
+}

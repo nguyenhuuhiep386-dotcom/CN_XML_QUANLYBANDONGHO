@@ -24,22 +24,23 @@
       <head>
         <meta charset="utf-8"/>
         <title>Báo cáo doanh thu</title>
+        <link rel="stylesheet" href="/css/fonts.css"/>
         <style>
-          body { font-family: Inter, Arial, sans-serif; color: #221e1b; margin: 40px; background: #fff; }
-          h1 { font-family: 'Playfair Display', Georgia, serif; font-weight: 400; font-size: 30px; margin: 0 0 6px; }
-          .thuong-hieu { letter-spacing: 3px; font-family: 'Playfair Display', Georgia, serif; color: #84673f; margin-bottom: 18px; }
+          body { font-family: var(--font-sans); color: #221e1b; margin: 40px; background: #fff; }
+          h1 { font-family: var(--font-serif); font-weight: 400; font-size: 30px; margin: 0 0 6px; }
+          .thuong-hieu { letter-spacing: 3px; font-family: var(--font-serif); color: #84673f; margin-bottom: 18px; }
           .phu { color: #6f7773; font-size: 13px; margin-bottom: 24px; }
           .chi-so { display: flex; gap: 16px; margin-bottom: 28px; }
           .chi-so div { flex: 1; border: 1px solid #e4e5df; padding: 14px 16px; }
           .chi-so span { display: block; color: #6f7773; font-size: 12px; }
-          .chi-so strong { font-family: 'Playfair Display', Georgia, serif; font-weight: 400; font-size: 22px; }
-          h2 { font-family: 'Playfair Display', Georgia, serif; font-weight: 400; font-size: 20px; margin: 24px 0 10px; }
+          .chi-so strong { font-family: var(--font-serif); font-weight: 400; font-size: 22px; }
+          h2 { font-family: var(--font-serif); font-weight: 400; font-size: 20px; margin: 24px 0 10px; }
           table { width: 100%; border-collapse: collapse; font-size: 13px; }
           th { background: #ede8df; text-align: left; font-weight: 400; padding: 10px 12px; }
           td { border-bottom: 1px solid #e4e5df; padding: 10px 12px; }
           td.so, th.so { text-align: right; }
           .trong { color: #6f7773; font-style: italic; }
-          .nut-in { margin-top: 28px; background: #221e1b; color: #fff; border: 0; padding: 12px 20px; cursor: pointer; font-size: 13px; }
+          .nut-in { font-family: inherit; margin-top: 28px; background: #221e1b; color: #fff; border: 0; padding: 12px 20px; cursor: pointer; font-size: 13px; }
           @media print { .nut-in { display: none; } body { margin: 0; } }
         </style>
       </head>
